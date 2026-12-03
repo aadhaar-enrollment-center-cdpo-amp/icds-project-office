@@ -390,7 +390,7 @@
                             <span id="daily-remaining-badge" class="text-xs font-bold text-teal-950 bg-teal-100 px-3 py-0.5 rounded-lg border border-teal-400">প্রতিদিন সর্বোচ্চ ২০ জন</span>
                         </div>
                         <select id="book-slot" required class="w-full px-4 py-3 rounded-xl border border-slate-400 focus:ring-2 focus:ring-teal-800 outline-none text-sm bg-white text-slate-950"></select>
-                        <p id="slot-availability-hint" class="text-xs text-slate-800 font-semibold mt-1.5">• সকাল ১০:৩০ থেকে বিকাল ০৪:৩০ পর্যন্ত সময়ের মধ্যে স্বয়ংক্রিয়ভাবে স্লট টাইম তৈরি হয় এবং একই আধার নম্বর দিয়ে একদিনে ২টির বেশি বুকিং করা যাবে না।</p>
+                        <p id="slot-availability-hint" class="text-xs text-slate-800 font-semibold mt-1.5">• সকাল ১০:৩০ থেকে বিকাল ০৪:৩০ পর্যন্ত সময়ের মধ্যে স্বয়ংক্রিয়ভাবে স্লট টাইম তৈরি হয় এবং যে সময়ের স্লট পার হয়ে গেছে তা স্বয়ংক্রিয়ভাবে বন্ধ হয়ে পরবর্তী সময়ে বুকিং করা যাবে।</p>
                     </div>
 
                     <div id="booking-footer-info-box" class="hidden bg-[#fffbeb] border border-amber-400 rounded-2xl p-4 text-xs sm:text-sm text-slate-950 whitespace-pre-line leading-relaxed font-semibold"></div>
@@ -1371,7 +1371,7 @@
                 catGender: "जेंडर अपडेट",
                 catAddress: "पता अपडेट",
                 catBiometric: "बायोमेट्रिक अपडेट",
-                catMobile: "मोबाइल नंबर",
+                catMobile: "मोবাইল नंबर",
                 catEmail: "ईमेल आईडी अपडेट",
                 catChild: "शिशु (0-5 वर्ष)",
                 catYouth5to18: "5 থেকে 18 ( 5-18 years )",
@@ -1542,6 +1542,30 @@
             return slots;
         }
 
+        /* স্লটের সময় পার হয়ে গেছে কি না তা যাচাই করার হেল্পার ফাংশন */
+        function getSlotEndMinutesFromIndex(slotIndexZeroBased, totalSlotsCount) {
+            const count = Math.max(1, Math.min(200, parseInt(totalSlotsCount, 10) || 20));
+            const startMins = 10 * 60 + 30; // সকাল ১০:৩০ (630 মিনিট)
+            const endMins = 16 * 60 + 30;   // বিকাল ০৪:৩০ (990 মিনিট)
+            const totalWindow = endMins - startMins;
+            const stepMins = totalWindow / count;
+            return (slotIndexZeroBased === count - 1)
+                ? endMins
+                : Math.round(startMins + (slotIndexZeroBased + 1) * stepMins);
+        }
+
+        function isSlotTimePassedForDate(dateStr, slotIndexZeroBased, totalSlotsCount) {
+            if (!dateStr) return false;
+            const todayStr = getLocalYYYYMMDD(new Date());
+            if (dateStr < todayStr) return true;
+            if (dateStr > todayStr) return false;
+
+            const now = new Date();
+            const currentMinutesOfDay = now.getHours() * 60 + now.getMinutes();
+            const slotEndMinutes = getSlotEndMinutesFromIndex(slotIndexZeroBased, totalSlotsCount);
+            return currentMinutesOfDay >= slotEndMinutes;
+        }
+
         let db = null;
         let auth = null;
         let currentUser = null;
@@ -1704,7 +1728,7 @@
             bookingIntroText: "বুকিং করার সাথে সাথেই আপনার তথ্য অটোমেটিক ক্লাউড স্টোরেজে সংরক্ষিত হবে এবং অফিসিয়াল পিডিএফ স্লিপ জেনারেট হবে।",
             bookingExtraInfo: "",
             bookingFooterInfo: "",
-            slotRuleNote: "• সকাল ১০:৩০ থেকে বিকাল ০৪:৩০-এর মধ্যে স্লট সংখ্যা অনুযায়ী স্বয়ংক্রিয়ভাবে সময় তৈরি হয় এবং একই আধার নম্বর দিয়ে একদিনে ২টির বেশি বুকিং করা যাবে না।",
+            slotRuleNote: "• সকাল ১০:৩০ থেকে বিকাল ০৪:৩০-এর মধ্যে স্লট সংখ্যা অনুযায়ী স্বয়ংক্রিয়ভাবে সময় তৈরি হয় এবং যে সময়ের স্লট পার হয়ে গেছে তা স্বয়ংক্রিয়ভাবে বন্ধ হয়ে পরবর্তী সময়ে বুকিং করা যাবে।",
             pin: "31121999",
             securityQuestion: "তোমার প্রিয় মানুষটার নাম কি?",
             securityAnswer: "Sangita",
@@ -2033,7 +2057,7 @@
 
             const list = generateDynamicTimeSlots(limit);
 
-            slotSelect.innerHTML = list.map((s, idx) => `<option value="${escapeHTML(s)}" data-slot-index="${idx + 1}">${escapeHTML(s)}</option>`).join('');
+            slotSelect.innerHTML = list.map((s, idx) => `<option value="${escapeHTML(s)}" data-slot-index="${idx}">${escapeHTML(s)}</option>`).join('');
             if (prevIdx >= 0 && prevIdx < list.length) {
                 slotSelect.selectedIndex = prevIdx;
             }
@@ -3006,7 +3030,7 @@
             }
             const ruleNoteEl = document.getElementById('slot-availability-hint');
             if (ruleNoteEl) {
-                ruleNoteEl.textContent = portalConfig.slotRuleNote || `• সকাল ১০:৩০ থেকে বিকাল ০৪:৩০-এর মধ্যে ${limitBn}টি স্লট স্বয়ংক্রিয়ভাবে তৈরি হয়েছে এবং একই আধার নম্বর দিয়ে একদিনে ২টির বেশি বুকিং করা যাবে না।`;
+                ruleNoteEl.textContent = portalConfig.slotRuleNote || `• সকাল ১০:৩০ থেকে বিকাল ০৪:৩০-এর মধ্যে ${limitBn}টি স্লট স্বয়ংক্রিয়ভাবে তৈরি হয়েছে এবং যে সময়ের স্লট পার হয়ে গেছে তা স্বয়ংক্রিয়ভাবে বন্ধ হয়ে পরবর্তী সময়ে বুকিং করা যাবে।`;
             }
 
             rebuildSlotOptions();
@@ -3086,6 +3110,7 @@
                 closeYouthEnrollmentPopup();
             } else {
                 syncAadhaarInputsWithService();
+                updateSlotAvailability();
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
@@ -3110,6 +3135,15 @@
             }
 
             const val = dateInput.value;
+            const todayStr = getLocalYYYYMMDD(new Date());
+            if (val < todayStr) {
+                warn.textContent = "অতীতের তারিখে বুকিং করা যাবে না। আজকের বা আগামী কার্যদিবস বেছে নিন।";
+                warn.classList.remove('hidden');
+                dateInput.value = "";
+                updateSlotAvailability();
+                return false;
+            }
+
             const selected = new Date(val + 'T00:00:00');
             const day = selected.getDay();
 
@@ -3155,27 +3189,47 @@
                 ? bookingRecords.filter(b => b.date === dateVal)
                 : [];
             const bookedSlotsSet = new Set(bookedForDate.map(b => b.slot));
-            const remaining = dateVal ? Math.max(0, limit - bookedForDate.length) : limit;
-            const remainingBn = toBengaliNumber(remaining);
+
+            let availableCount = 0;
+            const totalOptions = slotSelect.options.length;
+
+            Array.from(slotSelect.options).forEach((opt, idx) => {
+                const baseVal = opt.value;
+                const isBooked = bookedSlotsSet.has(baseVal);
+                const isTimePassed = dateVal ? isSlotTimePassedForDate(dateVal, idx, totalOptions) : false;
+
+                opt.disabled = isBooked || isTimePassed;
+
+                if (isBooked) {
+                    opt.textContent = `${baseVal} (বুক হয়ে গেছে)`;
+                } else if (isTimePassed) {
+                    opt.textContent = `${baseVal} (সময় পার হয়ে গেছে)`;
+                } else {
+                    opt.textContent = baseVal;
+                    availableCount++;
+                }
+            });
 
             if (badgeEl) {
                 if (dateVal) {
-                    badgeEl.textContent = remaining === 0 ? `সব স্লট বুক হয়ে গেছে (০ / ${limitBn})` : `খালি স্লট: ${remainingBn} / ${limitBn}টি`;
-                    badgeEl.className = remaining === 0
-                        ? "text-xs font-bold text-rose-950 bg-rose-100 px-3 py-0.5 rounded-lg border border-rose-300"
-                        : "text-xs font-bold text-teal-950 bg-teal-100 px-3 py-0.5 rounded-lg border border-teal-400";
+                    const remainingBn = toBengaliNumber(availableCount);
+                    const todayStr = getLocalYYYYMMDD(new Date());
+                    if (availableCount === 0) {
+                        badgeEl.textContent = dateVal === todayStr
+                            ? `আজকের সব স্লটের সময় শেষ / বুক পূর্ণ (০ / ${limitBn})`
+                            : `সব স্লট বুক হয়ে গেছে (০ / ${limitBn})`;
+                        badgeEl.className = "text-xs font-bold text-rose-950 bg-rose-100 px-3 py-0.5 rounded-lg border border-rose-300";
+                    } else {
+                        badgeEl.textContent = `খালি স্লট: ${remainingBn} / ${limitBn}টি`;
+                        badgeEl.className = "text-xs font-bold text-teal-950 bg-teal-100 px-3 py-0.5 rounded-lg border border-teal-400";
+                    }
                 } else {
                     badgeEl.textContent = `প্রতিদিন সর্বোচ্চ ${limitBn} জন`;
+                    badgeEl.className = "text-xs font-bold text-teal-950 bg-teal-100 px-3 py-0.5 rounded-lg border border-teal-400";
                 }
             }
 
-            Array.from(slotSelect.options).forEach(opt => {
-                const baseVal = opt.value;
-                const isBooked = bookedSlotsSet.has(baseVal);
-                opt.disabled = isBooked;
-                opt.textContent = isBooked ? `${baseVal} (বুক হয়ে গেছে)` : baseVal;
-            });
-
+            /* যদি বর্তমান নির্বাচিত স্লটের সময় পার হয়ে যায় বা বুক হয়ে যায়, তবে স্বয়ংক্রিয়ভাবে পরবর্তী খালি স্লট সিলেক্ট হবে */
             if (slotSelect.options[slotSelect.selectedIndex]?.disabled) {
                 const firstAvailable = Array.from(slotSelect.options).find(o => !o.disabled);
                 if (firstAvailable) {
@@ -3184,9 +3238,10 @@
             }
 
             if (submitBtn) {
-                submitBtn.disabled = (dateVal !== "" && remaining === 0);
-                submitBtn.classList.toggle('opacity-50', remaining === 0 && dateVal !== "");
-                submitBtn.classList.toggle('cursor-not-allowed', remaining === 0 && dateVal !== "");
+                const isUnavailable = (dateVal !== "" && availableCount === 0);
+                submitBtn.disabled = isUnavailable;
+                submitBtn.classList.toggle('opacity-50', isUnavailable);
+                submitBtn.classList.toggle('cursor-not-allowed', isUnavailable);
             }
         }
 
@@ -3237,9 +3292,24 @@
             const address = addressEl ? addressEl.value.trim() : "";
             const parentGuardianName = parentEl ? parentEl.value.trim() : "";
             const service = document.getElementById('book-service').value;
-            const slot = document.getElementById('book-slot').value;
+            const slotSelect = document.getElementById('book-slot');
+            const slot = slotSelect.value;
+            const selectedSlotIndex = slotSelect.selectedIndex;
+            const totalSlotsCount = slotSelect.options.length;
             const serviceInfo = getServiceInfoByValue(service);
             const serviceFee = serviceInfo.fee;
+
+            /* বুকিং সাবমিট করার মুহূর্তে স্লটের সময় পার হয়ে গেছে কি না তা পুনরায় যাচাই */
+            if (selectedSlotIndex < 0 || slotSelect.options[selectedSlotIndex]?.disabled || isSlotTimePassedForDate(date, selectedSlotIndex, totalSlotsCount)) {
+                updateSlotAvailability();
+                const hasFutureSlot = Array.from(slotSelect.options).some(o => !o.disabled);
+                if (hasFutureSlot) {
+                    showBookingErrorNotice("দুঃখিত! নির্বাচিত স্লটের বুকিং সময় ইতিমধ্যেই পার হয়ে গেছে। পরবর্তী উপলব্ধ সময় স্লট নির্বাচন করা হয়েছে—অনুগ্রহ করে পুনরায় কনফার্ম করুন।");
+                } else {
+                    showBookingErrorNotice("দুঃখিত! আজকের দিনের সব বুকিং স্লটের সময় শেষ হয়ে গেছে। অনুগ্রহ করে আগামী কার্যদিবসের তারিখ নির্বাচন করুন।");
+                }
+                return;
+            }
 
             const isChild = isChildEnrollmentService(service);
             const requiredDigits = getConfiguredAadhaarDigits();
@@ -3524,430 +3594,28 @@
                             </div>
                             <div class="note">
                                 <strong>জরুরি নির্দেশনা:</strong><br>
-                                • স্লিপটি প্রিন্ট বা PDF সেভ করে মূল ডকুমেন্টসহ অফিসে নিয়ে আসুন। নির্দিষ্ট সময়ে উপস্থিত থাকবেন।<br>
-                                • যোগাযোগ: ${officePhone} (শুধুমাত্র হোয়াটসঅ্যাপে মেসেজ করুন, কল করবেন না)।
+                                • স্লিপটি ও মূল ডকুমেন্টসহ নির্দিষ্ট সময়ে অফিসে উপস্থিত থাকবেন।<br>
+                                • অনলাইন স্লট বুকিং সম্পূর্ণ বিনামূল্যে। নির্ধারিত চার্জ অফিসে কাজের সময় জমা দেবেন।<br>
+                                • হোয়াটসঅ্যাপ সাপোর্ট: <strong>${officePhone}</strong> (শুধুমাত্র মেসেজ করবেন, কল করবেন না)।
                             </div>
                         </div>
-                        <script>
-                            window.onload = function() {
-                                setTimeout(function() { window.print(); }, 500);
-                            };
-                        <\/script>
                     </body>
                     </html>
                 `);
                 printWin.document.close();
+                printWin.focus();
+                setTimeout(() => { printWin.print(); }, 400);
             } else {
                 window.print();
             }
         }
 
-        function clearDateFilter() {
-            document.getElementById('admin-filter-date').value = "";
-            renderBookingList();
+        function sendSlipToWhatsApp() {
+            const url = `https://wa.me/91${encodeURIComponent(portalConfig.phone)}?text=${encodeURIComponent(lastSlipText)}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
         }
 
-        async function downloadChecklistPDF() {
-            const listEl = document.getElementById('admin-booking-list-container');
-            if (!listEl) return;
-
-            const filterDate = document.getElementById('admin-filter-date')?.value || "All_Dates";
-            showToast("চেকলিস্ট PDF তৈরি হচ্ছে...");
-
-            try {
-                if (typeof html2canvas !== 'undefined' && window.jspdf) {
-                    const canvas = await html2canvas(listEl, {
-                        scale: 2,
-                        useCORS: true,
-                        backgroundColor: '#ffffff',
-                        ignoreElements: (el) => el.hasAttribute('data-html2canvas-ignore')
-                    });
-
-                    const imgData = canvas.toDataURL('image/png');
-                    const { jsPDF } = window.jspdf;
-                    const pdf = new jsPDF('l', 'mm', 'a4');
-
-                    const pageWidth = pdf.internal.pageSize.getWidth();
-                    const pageHeight = pdf.internal.pageSize.getHeight();
-                    const imgWidth = pageWidth - 20;
-                    const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-                    let heightLeft = imgHeight;
-                    let position = 10;
-
-                    pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
-                    heightLeft -= (pageHeight - 20);
-
-                    while (heightLeft > 0) {
-                        position = heightLeft - imgHeight + 10;
-                        pdf.addPage();
-                        pdf.addImage(imgData, 'PNG', 10, position, imgWidth, imgHeight);
-                        heightLeft -= (pageHeight - 20);
-                    }
-
-                    pdf.save(`CDPO_Booking_Checklist_${filterDate}.pdf`);
-                    showToast("✅ চেকলিস্ট PDF ডাউনলোড হয়েছে!");
-                } else {
-                    window.print();
-                }
-            } catch (e) {
-                window.print();
-            }
-        }
-
-        function switchAdminTab(tab) {
-            if (!isAdminAuthenticated) return;
-
-            ['bookings', 'analytics', 'fields', 'info', 'docs', 'holidays', 'links', 'security'].forEach(t => {
-                const isCurrent = t === tab;
-                const el = document.getElementById(`admin-tab-${t}`);
-                const btn = document.getElementById(`tab-btn-${t}`);
-                if (el) el.classList.toggle('hidden', !isCurrent);
-                if (btn) {
-                    btn.className = isCurrent
-                        ? "flex-1 min-w-[90px] py-2.5 px-2.5 rounded-xl text-xs font-bold bg-white text-teal-950 border border-slate-300 shadow-2xs transition cursor-pointer"
-                        : "flex-1 min-w-[90px] py-2.5 px-2.5 rounded-xl text-xs font-bold text-slate-900 hover:bg-white/70 transition cursor-pointer";
-                }
-            });
-
-            if (tab === 'bookings') renderBookingList();
-            if (tab === 'analytics') renderAdminAnalyticsSummary();
-            if (tab === 'fields') {
-                renderAdminCustomFieldsManager();
-                renderAdminStandardFieldsManager();
-            }
-            if (tab === 'info') {
-                document.getElementById('edit-office-name').value = portalConfig.officeName;
-                document.getElementById('edit-daily-slot-limit').value = getEffectiveDailyLimit();
-                document.getElementById('edit-aadhaar-digit-length').value = String(getConfiguredAadhaarDigits());
-                document.getElementById('edit-mobile-digit-length').value = String(getConfiguredMobileDigits());
-                document.getElementById('edit-office-address').value = portalConfig.officeAddress;
-                document.getElementById('edit-office-phone').value = portalConfig.phone;
-                document.getElementById('edit-booking-intro').value = portalConfig.bookingIntroText || defaultPortalConfig.bookingIntroText;
-                document.getElementById('edit-booking-extra-info').value = portalConfig.bookingExtraInfo || "";
-                document.getElementById('edit-slot-rule-note').value = portalConfig.slotRuleNote || defaultPortalConfig.slotRuleNote;
-                document.getElementById('edit-booking-footer-info').value = portalConfig.bookingFooterInfo || "";
-                document.getElementById('edit-marquee-text').value = portalConfig.marqueeText;
-                const nList = portalConfig.notices || [];
-                document.getElementById('edit-notice-1').value = nList[0] || "";
-                document.getElementById('edit-notice-2').value = nList[1] || "";
-                document.getElementById('edit-notice-3').value = nList[2] || "";
-            }
-            if (tab === 'docs') {
-                const sel = document.getElementById('edit-doc-cat-select');
-                if (sel && activeDocCatKey) sel.value = activeDocCatKey;
-                loadDocCategoryIntoAdminEditor();
-            }
-            if (tab === 'holidays') renderAdminHolidaysManager();
-            if (tab === 'links') renderAdminLinksManager();
-            if (tab === 'security') {
-                document.getElementById('edit-sec-question').value = portalConfig.securityQuestion || "তোমার প্রিয় মানুষটার নাম কি?";
-            }
-        }
-
-        function loadDocCategoryIntoAdminEditor() {
-            const cat = document.getElementById('edit-doc-cat-select')?.value || 'name';
-            const docsData = portalConfig.uidaiDocsData || defaultUidaiDocsData;
-            const d = docsData[cat] || defaultUidaiDocsData[cat];
-            if (!d) return;
-
-            document.getElementById('admin-edit-doc-title').value = d.title || "";
-            document.getElementById('admin-edit-doc-fee').value = d.fee || "";
-            document.getElementById('admin-edit-doc-subtitle').value = d.subtitle || "";
-            document.getElementById('admin-edit-doc-list').value = (d.docs || []).join('\n');
-            document.getElementById('admin-edit-doc-note').value = d.note || "";
-            const quickInput = document.getElementById('quick-new-doc-input');
-            if (quickInput) quickInput.value = "";
-        }
-
-        async function saveDocCategoryEdits() {
-            if (!isAdminAuthenticated) return;
-            const cat = document.getElementById('edit-doc-cat-select')?.value || 'name';
-            const title = document.getElementById('admin-edit-doc-title').value.trim();
-            const fee = document.getElementById('admin-edit-doc-fee').value.trim();
-            const subtitle = document.getElementById('admin-edit-doc-subtitle').value.trim();
-            const rawDocs = document.getElementById('admin-edit-doc-list').value;
-            const note = document.getElementById('admin-edit-doc-note').value.trim();
-
-            if (!title || !fee) {
-                showToast("⚠️ শিরোনাম এবং চার্জ খালি রাখা যাবে না।");
-                return;
-            }
-
-            const docsArray = rawDocs.split('\n').map(line => line.trim()).filter(Boolean);
-
-            if (!portalConfig.uidaiDocsData) {
-                portalConfig.uidaiDocsData = JSON.parse(JSON.stringify(defaultUidaiDocsData));
-            }
-            portalConfig.uidaiDocsData[cat] = {
-                title,
-                fee,
-                subtitle,
-                docs: docsArray,
-                note
-            };
-
-            await persistConfig();
-            renderPortal();
-            selectDocCategory(cat);
-            updateBookingDocPreview();
-            showToast("✅ চার্জ ও ডকুমেন্ট তালিকা সফলভাবে আপডেট হয়েছে!");
-        }
-
-        async function addCustomHoliday() {
-            if (!isAdminAuthenticated) return;
-            const dateVal = document.getElementById('new-custom-holiday-date').value;
-            const reasonVal = document.getElementById('new-custom-holiday-reason').value.trim() || "বিশেষ অফিস বন্ধ";
-
-            if (!dateVal) {
-                showToast("⚠️ অনুগ্রহ করে একটি তারিখ নির্বাচন করুন।");
-                return;
-            }
-
-            if (!portalConfig.customHolidays) portalConfig.customHolidays = [];
-            const exists = portalConfig.customHolidays.some(h => h.date === dateVal);
-            if (exists) {
-                showToast("⚠️ এই তারিখটি ইতিমধ্যেই বন্ধের তালিকায় রয়েছে।");
-                return;
-            }
-
-            portalConfig.customHolidays.push({ date: dateVal, reason: reasonVal });
-            portalConfig.customHolidays.sort((a, b) => a.date.localeCompare(b.date));
-
-            await persistConfig();
-            renderAdminHolidaysManager();
-            validateBookingDate();
-            document.getElementById('new-custom-holiday-date').value = "";
-            document.getElementById('new-custom-holiday-reason').value = "";
-            showToast(`✅ ${dateVal} তারিখটি অফিস বন্ধ হিসেবে সেভ করা হয়েছে!`);
-        }
-
-        async function removeCustomHoliday(idx) {
-            if (!isAdminAuthenticated) return;
-            if (!portalConfig.customHolidays) return;
-            portalConfig.customHolidays.splice(idx, 1);
-            await persistConfig();
-            renderAdminHolidaysManager();
-            validateBookingDate();
-            showToast("বন্ধের তারিখটি তালিকা থেকে মুছে ফেলা হয়েছে।");
-        }
-
-        function renderAdminHolidaysManager() {
-            const listEl = document.getElementById('admin-custom-holidays-list');
-            if (!listEl) return;
-            const holidays = portalConfig.customHolidays || [];
-
-            if (holidays.length === 0) {
-                listEl.innerHTML = `<p class="text-xs sm:text-sm text-slate-800 font-semibold bg-slate-100 p-3.5 rounded-xl border border-slate-300">কোনো বিশেষ বন্ধের দিন যোগ করা হয়নি।</p>`;
-                return;
-            }
-
-            listEl.innerHTML = holidays.map((h, i) => `
-                <div class="flex items-center justify-between bg-rose-50 border border-rose-300 p-3 rounded-xl text-xs sm:text-sm">
-                    <div>
-                        <strong class="text-rose-950 font-bold">${escapeHTML(h.date)}</strong>
-                        <span class="text-slate-900 font-semibold ml-2">— ${escapeHTML(h.reason)}</span>
-                    </div>
-                    <button type="button" onclick="removeCustomHoliday(${i})" class="bg-white hover:bg-rose-100 text-rose-950 border border-rose-300 px-3 py-1.5 rounded-lg font-bold cursor-pointer">
-                        মুছুন
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        function renderBookingList() {
-            const bodyEl = document.getElementById('admin-booking-spreadsheet-body');
-            const badge = document.getElementById('booking-count-badge');
-            const summaryBar = document.getElementById('date-wise-summary-bar');
-            const q = (document.getElementById('booking-search-input')?.value || '').toLowerCase();
-            const filterDate = document.getElementById('admin-filter-date')?.value || '';
-
-            const validRecords = cleanOldBookings(bookingRecords);
-            badge.textContent = validRecords.length;
-
-            if (summaryBar) {
-                const dateCounts = {};
-                validRecords.forEach(b => {
-                    dateCounts[b.date] = (dateCounts[b.date] || 0) + 1;
-                });
-                const sortedDates = Object.keys(dateCounts).sort();
-                summaryBar.innerHTML = sortedDates.map(d => `
-                    <button type="button" onclick="document.getElementById('admin-filter-date').value='${escapeHTML(d)}'; renderBookingList();" class="px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition ${filterDate === d ? 'bg-teal-900 text-white border-teal-900' : 'bg-white text-slate-950 border-slate-300 hover:bg-teal-50'}">
-                        📅 ${escapeHTML(d)} (${dateCounts[d]} জন)
-                    </button>
-                `).join('');
-            }
-
-            const filtered = validRecords.filter(b => {
-                const matchesDate = !filterDate || b.date === filterDate;
-                const customText = Array.isArray(b.customFields)
-                    ? b.customFields.map(cf => `${cf.label} ${cf.value}`).join(' ').toLowerCase()
-                    : '';
-                const aadhaarVal = String(b.aadhaarNumber || b.idFull12 || b.idLast4 || '').toLowerCase();
-                const matchesQuery = (b.token || '').toLowerCase().includes(q) ||
-                    (b.name || '').toLowerCase().includes(q) ||
-                    (b.parentGuardianName || '').toLowerCase().includes(q) ||
-                    aadhaarVal.includes(q) ||
-                    (b.phone || '').includes(q) ||
-                    (b.address || '').toLowerCase().includes(q) ||
-                    (b.service || '').toLowerCase().includes(q) ||
-                    customText.includes(q);
-                return matchesDate && matchesQuery;
-            });
-
-            if (filtered.length === 0) {
-                bodyEl.innerHTML = `<tr><td colspan="11" class="text-center text-sm text-slate-800 font-semibold py-8">কোনো বুকিং তথ্য পাওয়া যায়নি।</td></tr>`;
-                return;
-            }
-
-            bodyEl.innerHTML = filtered.map((b) => {
-                const isDone = (b.status || '').includes("সম্পন্ন");
-                const customHtml = Array.isArray(b.customFields) && b.customFields.length > 0
-                    ? b.customFields.map(cf => `<div class="text-xs leading-snug"><span class="text-slate-700 font-semibold">${escapeHTML(cf.label)}:</span> <strong class="text-slate-950">${escapeHTML(cf.value)}</strong></div>`).join('')
-                    : `<span class="text-slate-600 text-xs">—</span>`;
-
-                const rawAadhaar = b.aadhaarNumber || b.idFull12 || "";
-                const formattedAadhaar = rawAadhaar
-                    ? formatConfiguredAadhaarDisplay(rawAadhaar, b.aadhaarDigits || rawAadhaar.length)
-                    : (b.idLast4 ? `XXXX-XXXX-${b.idLast4}` : "—");
-                const childTag = b.isChildEnrollment ? `<span class="block text-xs text-rose-800 font-bold">(বাবা/মায়ের আধার)</span>` : '';
-
-                return `
-                    <tr class="border-b border-slate-300 hover:bg-slate-50 transition ${isDone ? 'bg-emerald-50/50' : 'bg-white'}">
-                        <td class="p-3 font-extrabold text-teal-950 whitespace-nowrap">#${escapeHTML(b.token)}</td>
-                        <td class="p-3 font-bold text-slate-950 whitespace-nowrap">${escapeHTML(b.name || '—')}</td>
-                        <td class="p-3 font-bold text-slate-900 whitespace-nowrap">${escapeHTML(b.parentGuardianName || '—')}</td>
-                        <td class="p-3 font-bold text-slate-950 whitespace-nowrap tracking-wide">${escapeHTML(formattedAadhaar)}${childTag}</td>
-                        <td class="p-3 font-bold text-slate-950 whitespace-nowrap">${escapeHTML(b.phone || '—')}</td>
-                        <td class="p-3 text-slate-900 font-medium max-w-[180px] break-words">${escapeHTML(b.address || '—')}</td>
-                        <td class="p-3 min-w-[140px] space-y-1">${customHtml}</td>
-                        <td class="p-3 min-w-[160px]">
-                            <div class="font-bold text-slate-950 text-xs leading-snug">${escapeHTML(b.service)}</div>
-                            <div class="text-xs font-extrabold text-emerald-950 mt-0.5">${escapeHTML(b.fee || '₹৭৫')}</div>
-                        </td>
-                        <td class="p-3 whitespace-nowrap">
-                            <div class="font-bold text-slate-950 text-xs">${escapeHTML(b.date)}</div>
-                            <div class="text-xs text-slate-800 font-semibold">${escapeHTML(b.slot)}</div>
-                        </td>
-                        <td class="p-3 whitespace-nowrap">
-                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${isDone ? 'bg-emerald-100 text-emerald-950 border border-emerald-400' : 'bg-amber-100 text-amber-950 border border-amber-400'}">
-                                ${escapeHTML(b.status)}
-                            </span>
-                        </td>
-                        <td class="p-3 text-right whitespace-nowrap" data-html2canvas-ignore="true">
-                            <div class="flex items-center justify-end gap-1.5">
-                                <button type="button" onclick="toggleBookingStatusByToken('${escapeHTML(b.token)}')" class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${isDone ? 'bg-slate-200 text-slate-950 hover:bg-slate-300' : 'bg-emerald-800 text-white hover:bg-emerald-900'}">
-                                    ${isDone ? 'অপেক্ষমান করুন' : 'সম্পন্ন ✓'}
-                                </button>
-                                <button type="button" onclick="deleteBookingByToken('${escapeHTML(b.token)}')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-950 border border-rose-300 hover:bg-rose-200 cursor-pointer" title="ডিলিট">
-                                    <i class="fas fa-trash"></i>
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        async function toggleBookingStatusByToken(token) {
-            if (!isAdminAuthenticated) return;
-            const item = bookingRecords.find(b => b.token === token);
-            if (!item) return;
-            item.status = (item.status || '').includes("সম্পন্ন") ? "অপেক্ষমান (Pending)" : "সম্পন্ন (Completed) ✓";
-            await saveBookingToCloud(item);
-            renderBookingList();
-            showToast("স্ট্যাটাস আপডেট ও ক্লাউডে সেভ হয়েছে।");
-        }
-
-        async function deleteBookingByToken(token) {
-            if (!isAdminAuthenticated) return;
-            deletedBookingTokensSet.add(token);
-            pendingBookingsMap.delete(token);
-            bookingRecords = bookingRecords.filter(b => b.token !== token);
-            saveLocalCache();
-            updateSlotAvailability();
-            renderBookingList();
-
-            if (isCloudReady && db && currentUser) {
-                try {
-                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'bookings', token);
-                    await deleteDoc(docRef);
-                } catch (e) {}
-            }
-            showToast("বুকিং রেকর্ড স্থায়ীভাবে ডিলিট করা হয়েছে।");
-        }
-
-        function exportAllDataBackup() {
-            const payload = {
-                exportedAt: new Date().toISOString(),
-                portalConfig: portalConfig,
-                bookingRecords: cleanOldBookings(bookingRecords)
-            };
-            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `CDPO_Amarpur_Backup_${getLocalYYYYMMDD()}.json`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast("✅ ব্যাকআপ ফাইল ডাউনলোড হয়েছে! এটি আপনার পার্সোনাল গুগল ড্রাইভে আপলোড করে রাখুন।");
-        }
-
-        function importAllDataBackup(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = async function (e) {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    if (data.portalConfig) {
-                        portalConfig = { ...defaultPortalConfig, ...data.portalConfig };
-                        await persistConfig();
-                        renderPortal();
-                    }
-                    if (Array.isArray(data.bookingRecords)) {
-                        const valid = cleanOldBookings(data.bookingRecords);
-                        bookingRecords = valid;
-                        for (const item of valid) {
-                            await saveBookingToCloud(item);
-                        }
-                        renderBookingList();
-                    }
-                    showToast("✅ ব্যাকআপ থেকে সমস্ত ডাটা রিস্টোর ও ক্লাউডে সিঙ্ক হয়েছে!");
-                } catch (err) {
-                    showToast("❌ সঠিক ব্যাকআপ ফাইল নির্বাচন করুন।");
-                }
-            };
-            reader.readAsText(file);
-        }
-
-        function exportBookingsToCSV() {
-            const validRecords = cleanOldBookings(bookingRecords);
-            if (validRecords.length === 0) {
-                showToast("ডাউনলোড করার জন্য কোনো বুকিং ডাটা নেই।");
-                return;
-            }
-            let csv = "\uFEFFToken,Name,Parent_Guardian_Name,Aadhaar_Number,Mobile_Number,Address,Extra_Fields,Service,Fee,Date,Time_Slot,Status\n";
-            validRecords.forEach(b => {
-                const extraStr = Array.isArray(b.customFields)
-                    ? b.customFields.map(cf => `${cf.label}: ${cf.value}`).join(' | ')
-                    : '';
-                const rawAadhaar = b.aadhaarNumber || b.idFull12 || "";
-                const aadhaarStr = rawAadhaar
-                    ? formatConfiguredAadhaarDisplay(rawAadhaar, b.aadhaarDigits || rawAadhaar.length)
-                    : (b.idLast4 ? `XXXX-XXXX-${b.idLast4}` : '');
-                csv += `"${(b.token || '').replace(/"/g, '""')}","${(b.name || '').replace(/"/g, '""')}","${(b.parentGuardianName || '').replace(/"/g, '""')}","${aadhaarStr.replace(/"/g, '""')}","${(b.phone || '').replace(/"/g, '""')}","${(b.address || '').replace(/"/g, '""')}","${extraStr.replace(/"/g, '""')}","${(b.service || '').replace(/"/g, '""')}","${(b.fee || '').replace(/"/g, '""')}","${(b.date || '').replace(/"/g, '""')}","${(b.slot || '').replace(/"/g, '""')}","${(b.status || '').replace(/"/g, '""')}"\n`;
-            });
-            const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement("a");
-            a.href = url;
-            a.download = `CDPO_Amarpur_Bookings_${getLocalYYYYMMDD()}.csv`;
-            a.click();
-            URL.revokeObjectURL(url);
-            showToast("✅ বুকিং তালিকা Excel (CSV) ডাউনলোড হয়েছে!");
-        }
-
+        /* অ্যাডমিন ও সেটিংস প্যানেল */
         function openAdminModal(tabName = 'bookings') {
             requestedAdminTab = tabName;
             document.getElementById('admin-modal').classList.remove('hidden');
@@ -3957,6 +3625,7 @@
                 document.getElementById('admin-forgot-box').classList.add('hidden');
                 document.getElementById('admin-settings-box').classList.remove('hidden');
                 document.getElementById('admin-logout-btn').classList.remove('hidden');
+                loadDataIntoAdminInputs();
                 switchAdminTab(requestedAdminTab);
             } else {
                 document.getElementById('admin-auth-box').classList.remove('hidden');
@@ -3964,9 +3633,9 @@
                 document.getElementById('admin-settings-box').classList.add('hidden');
                 document.getElementById('admin-logout-btn').classList.add('hidden');
                 document.getElementById('admin-pin-error').classList.add('hidden');
-                const pinInput = document.getElementById('admin-pin-input');
-                pinInput.value = "";
-                setTimeout(() => pinInput.focus(), 100);
+                const pinInp = document.getElementById('admin-pin-input');
+                pinInp.value = "";
+                setTimeout(() => pinInp.focus(), 80);
             }
         }
 
@@ -3986,15 +3655,13 @@
 
         function verifyAdminPin() {
             const entered = document.getElementById('admin-pin-input').value.trim();
-            const currentPin = String(portalConfig.pin || "31121999");
-
-            if (entered === currentPin) {
+            if (entered === String(portalConfig.pin || "31121999")) {
                 isAdminAuthenticated = true;
                 document.getElementById('admin-auth-box').classList.add('hidden');
                 document.getElementById('admin-forgot-box').classList.add('hidden');
                 document.getElementById('admin-settings-box').classList.remove('hidden');
                 document.getElementById('admin-logout-btn').classList.remove('hidden');
-                document.getElementById('admin-pin-error').classList.add('hidden');
+                loadDataIntoAdminInputs();
                 switchAdminTab(requestedAdminTab);
             } else {
                 isAdminAuthenticated = false;
@@ -4018,28 +3685,399 @@
         }
 
         async function resetForgottenPassword() {
-            const answerEntered = document.getElementById('forgot-answer-input').value.trim().toLowerCase();
-            const expectedAnswer = String(portalConfig.securityAnswer || "Sangita").trim().toLowerCase();
+            const enteredAns = document.getElementById('forgot-answer-input').value.trim().toLowerCase();
+            const expectedAns = String(portalConfig.securityAnswer || "Sangita").trim().toLowerCase();
             const newPin = document.getElementById('forgot-new-pin').value.trim();
-            const statusMsg = document.getElementById('forgot-status-msg');
+            const statusEl = document.getElementById('forgot-status-msg');
 
-            if (answerEntered !== expectedAnswer) {
-                statusMsg.textContent = "❌ সিকিউরিটি প্রশ্নের উত্তর সঠিক নয়! আবার চেষ্টা করুন।";
-                statusMsg.className = "text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl bg-rose-100 text-rose-950 border border-rose-300";
-                statusMsg.classList.remove('hidden');
+            if (!enteredAns || enteredAns !== expectedAns) {
+                statusEl.textContent = "❌ সিকিউরিটি প্রশ্নের উত্তর সঠিক নয়! সঠিক উত্তর দিন।";
+                statusEl.className = "text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl bg-rose-100 text-rose-950 border border-rose-300";
+                statusEl.classList.remove('hidden');
                 return;
             }
             if (!newPin || newPin.length < 4) {
-                statusMsg.textContent = "⚠️ নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে!";
-                statusMsg.className = "text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl bg-amber-100 text-amber-950 border border-amber-400";
-                statusMsg.classList.remove('hidden');
+                statusEl.textContent = "⚠️ নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে!";
+                statusEl.className = "text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl bg-amber-100 text-amber-950 border border-amber-400";
+                statusEl.classList.remove('hidden');
                 return;
             }
 
             portalConfig.pin = newPin;
             await persistConfig();
-            showToast("✅ নতুন পাসওয়ার্ড সেট হয়েছে! এখন নতুন পাসওয়ার্ড দিয়ে প্রবেশ করুন।");
+            showToast("✅ নতুন পাসওয়ার্ড সেট হয়েছে! এখন লগইন করুন।");
             backToAdminLogin();
+        }
+
+        function switchAdminTab(tab) {
+            if (!isAdminAuthenticated) return;
+            ['bookings', 'analytics', 'fields', 'info', 'docs', 'holidays', 'links', 'security'].forEach(t => {
+                const tabEl = document.getElementById(`admin-tab-${t}`);
+                const btnEl = document.getElementById(`tab-btn-${t}`);
+                if (tabEl) tabEl.classList.toggle('hidden', t !== tab);
+                if (btnEl) {
+                    btnEl.className = t === tab
+                        ? "flex-1 min-w-[90px] py-2.5 px-2.5 rounded-xl text-xs font-bold bg-white text-teal-950 border border-slate-300 shadow-2xs transition cursor-pointer"
+                        : "flex-1 min-w-[90px] py-2.5 px-2.5 rounded-xl text-xs font-bold text-slate-900 hover:bg-white/70 transition cursor-pointer";
+                }
+            });
+            if (tab === 'bookings') renderBookingList();
+            if (tab === 'analytics') renderAdminAnalyticsSummary();
+            if (tab === 'fields') {
+                renderAdminCustomFieldsManager();
+                renderAdminStandardFieldsManager();
+            }
+            if (tab === 'docs') loadDocCategoryIntoAdminEditor();
+            if (tab === 'holidays') renderCustomHolidaysList();
+        }
+
+        function loadDataIntoAdminInputs() {
+            document.getElementById('edit-office-name').value = portalConfig.officeName;
+            document.getElementById('edit-daily-slot-limit').value = getEffectiveDailyLimit();
+            document.getElementById('edit-aadhaar-digit-length').value = String(getConfiguredAadhaarDigits());
+            document.getElementById('edit-mobile-digit-length').value = String(getConfiguredMobileDigits());
+            document.getElementById('edit-office-address').value = portalConfig.officeAddress;
+            document.getElementById('edit-office-phone').value = portalConfig.phone;
+            document.getElementById('edit-booking-intro').value = portalConfig.bookingIntroText || defaultPortalConfig.bookingIntroText;
+            document.getElementById('edit-booking-extra-info').value = portalConfig.bookingExtraInfo || "";
+            document.getElementById('edit-slot-rule-note').value = portalConfig.slotRuleNote || defaultPortalConfig.slotRuleNote;
+            document.getElementById('edit-booking-footer-info').value = portalConfig.bookingFooterInfo || "";
+            document.getElementById('edit-marquee-text').value = portalConfig.marqueeText;
+            const n = portalConfig.notices || [];
+            document.getElementById('edit-notice-1').value = n[0] || "";
+            document.getElementById('edit-notice-2').value = n[1] || "";
+            document.getElementById('edit-notice-3').value = n[2] || "";
+            document.getElementById('edit-sec-question').value = portalConfig.securityQuestion || "তোমার প্রিয় মানুষটার নাম কি?";
+            document.getElementById('edit-sec-answer').value = "";
+            document.getElementById('set-new-pin').value = "";
+            renderAdminLinksManager();
+            renderAdminCustomOptionsManager();
+            renderAdminCustomFieldsManager();
+            renderAdminStandardFieldsManager();
+            renderCustomHolidaysList();
+            loadDocCategoryIntoAdminEditor();
+            renderBookingList();
+        }
+
+        function loadDocCategoryIntoAdminEditor() {
+            const cat = document.getElementById('edit-doc-cat-select')?.value || 'name';
+            const docsData = portalConfig.uidaiDocsData || defaultUidaiDocsData;
+            const item = docsData[cat] || defaultUidaiDocsData[cat];
+            if (!item) return;
+
+            document.getElementById('admin-edit-doc-title').value = item.title;
+            document.getElementById('admin-edit-doc-fee').value = item.fee;
+            document.getElementById('admin-edit-doc-subtitle').value = item.subtitle;
+            document.getElementById('admin-edit-doc-list').value = (item.docs || []).join('\n');
+            document.getElementById('admin-edit-doc-note').value = item.note;
+        }
+
+        async function saveDocCategoryEdits() {
+            if (!isAdminAuthenticated) return;
+            const cat = document.getElementById('edit-doc-cat-select').value;
+            const title = document.getElementById('admin-edit-doc-title').value.trim();
+            const fee = document.getElementById('admin-edit-doc-fee').value.trim();
+            const subtitle = document.getElementById('admin-edit-doc-subtitle').value.trim();
+            const docsRaw = document.getElementById('admin-edit-doc-list').value.trim();
+            const note = document.getElementById('admin-edit-doc-note').value.trim();
+
+            if (!title || !fee) {
+                showToast("⚠️ শিরোনাম এবং চার্জ খালি রাখা যাবে না।");
+                return;
+            }
+
+            const docsArray = docsRaw.split('\n').map(line => line.trim()).filter(Boolean);
+            if (!portalConfig.uidaiDocsData) {
+                portalConfig.uidaiDocsData = JSON.parse(JSON.stringify(defaultUidaiDocsData));
+            }
+
+            portalConfig.uidaiDocsData[cat] = {
+                title,
+                fee,
+                subtitle,
+                docs: docsArray,
+                note
+            };
+
+            await persistConfig();
+            renderPortal();
+            selectDocCategory(cat);
+            updateBookingDocPreview();
+            showToast("✅ এই সেবার চার্জ ও ডকুমেন্ট লিস্ট সফলভাবে আপডেট হয়েছে!");
+        }
+
+        async function addCustomHoliday() {
+            if (!isAdminAuthenticated) return;
+            const dateVal = document.getElementById('new-custom-holiday-date').value;
+            const reasonVal = document.getElementById('new-custom-holiday-reason').value.trim() || "অফিস বন্ধ (বিশেষ ছুটি)";
+
+            if (!dateVal) {
+                showToast("⚠️ অনুগ্রহ করে বন্ধের তারিখ নির্বাচন করুন।");
+                return;
+            }
+
+            if (!portalConfig.customHolidays) portalConfig.customHolidays = [];
+            const exists = portalConfig.customHolidays.some(h => h.date === dateVal);
+            if (exists) {
+                showToast("⚠️ এই তারিখটি ইতিমধ্যেই বন্ধের তালিকায় রয়েছে।");
+                return;
+            }
+
+            portalConfig.customHolidays.push({ date: dateVal, reason: reasonVal });
+            portalConfig.customHolidays.sort((a, b) => a.date.localeCompare(b.date));
+
+            await persistConfig();
+            document.getElementById('new-custom-holiday-date').value = "";
+            document.getElementById('new-custom-holiday-reason').value = "";
+            renderCustomHolidaysList();
+            validateBookingDate();
+            showToast(`✅ ${dateVal} তারিখটি বন্ধ ঘোষণা করা হয়েছে!`);
+        }
+
+        async function removeCustomHoliday(dateVal) {
+            if (!isAdminAuthenticated) return;
+            portalConfig.customHolidays = (portalConfig.customHolidays || []).filter(h => h.date !== dateVal);
+            await persistConfig();
+            renderCustomHolidaysList();
+            showToast("বন্ধের তারিখটি তালিকা থেকে মুছে ফেলা হয়েছে।");
+        }
+
+        function renderCustomHolidaysList() {
+            const listEl = document.getElementById('admin-custom-holidays-list');
+            if (!listEl) return;
+            const holidays = portalConfig.customHolidays || [];
+
+            if (holidays.length === 0) {
+                listEl.innerHTML = `<p class="text-xs sm:text-sm text-slate-800 font-semibold bg-white p-3 rounded-xl border border-slate-300">কোনো বিশেষ বন্ধের তারিখ যোগ করা হয়নি।</p>`;
+                return;
+            }
+
+            listEl.innerHTML = holidays.map(h => `
+                <div class="flex items-center justify-between bg-rose-50 border border-rose-300 p-3 rounded-xl text-xs sm:text-sm gap-2">
+                    <div>
+                        <span class="font-bold text-rose-950">${escapeHTML(h.date)}</span>
+                        <span class="text-slate-900 font-semibold ml-2">— ${escapeHTML(h.reason)}</span>
+                    </div>
+                    <button type="button" onclick="removeCustomHoliday('${escapeHTML(h.date)}')" class="bg-white hover:bg-rose-100 text-rose-950 border border-rose-300 px-3 py-1.5 rounded-lg font-bold shrink-0 cursor-pointer">
+                        মুছুন
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function clearDateFilter() {
+            document.getElementById('admin-filter-date').value = "";
+            renderBookingList();
+        }
+
+        function filterBySpecificDate(dateStr) {
+            document.getElementById('admin-filter-date').value = dateStr;
+            renderBookingList();
+        }
+
+        function renderBookingList() {
+            const tbody = document.getElementById('admin-booking-spreadsheet-body');
+            const badge = document.getElementById('booking-count-badge');
+            const summaryBar = document.getElementById('date-wise-summary-bar');
+            const query = (document.getElementById('booking-search-input')?.value || '').trim().toLowerCase();
+            const filterDate = document.getElementById('admin-filter-date')?.value || '';
+
+            const validBookings = cleanOldBookings(bookingRecords);
+            badge.textContent = validBookings.length;
+
+            const dateCounts = {};
+            validBookings.forEach(b => {
+                dateCounts[b.date] = (dateCounts[b.date] || 0) + 1;
+            });
+
+            const sortedDates = Object.keys(dateCounts).sort();
+            const limit = getEffectiveDailyLimit();
+            if (summaryBar) {
+                summaryBar.innerHTML = sortedDates.map(d => `
+                    <button type="button" onclick="filterBySpecificDate('${escapeHTML(d)}')" class="px-3 py-1 rounded-full font-bold border transition cursor-pointer ${filterDate === d ? 'bg-teal-900 text-white border-teal-900' : 'bg-white text-slate-950 border-slate-300 hover:bg-teal-50'}">
+                        📅 ${escapeHTML(d)}: <strong>${dateCounts[d]}/${limit}</strong>
+                    </button>
+                `).join('');
+            }
+
+            const filtered = validBookings.filter(b => {
+                const matchesDate = !filterDate || b.date === filterDate;
+                const customText = Array.isArray(b.customFields)
+                    ? b.customFields.map(cf => `${cf.label} ${cf.value}`).join(' ')
+                    : '';
+                const aadhaarVal = b.aadhaarNumber || b.idFull12 || b.idLast4 || '';
+                const matchesQuery = !query ||
+                    (b.token || '').toLowerCase().includes(query) ||
+                    (b.name || '').toLowerCase().includes(query) ||
+                    (b.parentGuardianName || '').toLowerCase().includes(query) ||
+                    aadhaarVal.toLowerCase().includes(query) ||
+                    (b.phone || '').toLowerCase().includes(query) ||
+                    (b.address || '').toLowerCase().includes(query) ||
+                    customText.toLowerCase().includes(query) ||
+                    (b.service || '').toLowerCase().includes(query);
+                return matchesDate && matchesQuery;
+            });
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="11" class="text-center text-sm text-slate-800 py-8 font-bold">নির্বাচিত তারিখ বা অনুসন্ধানে কোনো বুকিং পাওয়া যায়নি।</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map((b) => {
+                const isDone = (b.status || '').includes("সম্পন্ন");
+                const customHtml = Array.isArray(b.customFields) && b.customFields.length > 0
+                    ? b.customFields.map(cf => `<div><span class="text-slate-700">${escapeHTML(cf.label)}:</span> <strong>${escapeHTML(cf.value)}</strong></div>`).join('')
+                    : `<span class="text-slate-400">—</span>`;
+
+                const rawAadhaar = sanitizeDigitsOnly(b.aadhaarNumber || b.idFull12 || "", 12);
+                const itemDigits = b.aadhaarDigits || (rawAadhaar.length || 12);
+                const formattedAadhaar = rawAadhaar
+                    ? formatConfiguredAadhaarDisplay(rawAadhaar, itemDigits)
+                    : (b.idLast4 ? `XXXX-XXXX-${b.idLast4}` : '—');
+                const aadhaarRoleTag = b.isChildEnrollment
+                    ? `<span class="block text-[11px] font-bold text-rose-900">বাবা/মায়ের আধার (${toBengaliNumber(itemDigits)} ডিজিট)</span>`
+                    : (rawAadhaar ? `<span class="block text-[11px] font-bold text-teal-900">আবেদনকারীর আধার (${toBengaliNumber(itemDigits)} ডিজিট)</span>` : '');
+
+                return `
+                    <tr class="border-b border-slate-200 hover:bg-slate-50 transition ${isDone ? 'bg-emerald-50/50' : ''}">
+                        <td class="p-3 font-extrabold text-teal-950 whitespace-nowrap">#${escapeHTML(b.token)}</td>
+                        <td class="p-3 font-bold text-slate-950 whitespace-nowrap">${escapeHTML(b.name || '—')}</td>
+                        <td class="p-3 text-slate-900 font-semibold whitespace-nowrap">${escapeHTML(b.parentGuardianName || '—')}</td>
+                        <td class="p-3 font-bold text-slate-950 whitespace-nowrap">${escapeHTML(formattedAadhaar)}${aadhaarRoleTag}</td>
+                        <td class="p-3 text-slate-950 font-semibold whitespace-nowrap">${escapeHTML(b.phone || '—')}</td>
+                        <td class="p-3 text-slate-900 font-semibold max-w-[180px] truncate" title="${escapeHTML(b.address || '')}">${escapeHTML(b.address || '—')}</td>
+                        <td class="p-3 text-slate-900 text-xs max-w-[190px]">${customHtml}</td>
+                        <td class="p-3 text-slate-950 max-w-[200px]">
+                            <div class="font-bold truncate" title="${escapeHTML(b.service)}">${escapeHTML(b.service)}</div>
+                            <div class="text-xs font-extrabold text-emerald-950">${escapeHTML(b.fee || '')}</div>
+                        </td>
+                        <td class="p-3 text-slate-950 font-semibold whitespace-nowrap">${escapeHTML(b.date)}<br><span class="text-xs text-slate-800">${escapeHTML(b.slot)}</span></td>
+                        <td class="p-3 whitespace-nowrap">
+                            <span class="px-2.5 py-1 rounded-full font-bold text-xs ${isDone ? 'bg-emerald-100 text-emerald-950 border border-emerald-400' : 'bg-amber-100 text-amber-950 border border-amber-400'}">
+                                ${escapeHTML(b.status)}
+                            </span>
+                        </td>
+                        <td class="p-3 text-right whitespace-nowrap space-x-1" data-html2canvas-ignore="true">
+                            <button type="button" onclick="toggleBookingStatusByToken('${escapeHTML(b.token)}')" class="bg-teal-900 hover:bg-teal-950 text-white px-2.5 py-1.5 rounded-lg font-bold text-xs cursor-pointer">
+                                ${isDone ? 'অপেক্ষমান করুন' : 'সম্পন্ন করুন'}
+                            </button>
+                            <button type="button" onclick="deleteBookingRecordByToken('${escapeHTML(b.token)}')" class="bg-rose-100 hover:bg-rose-200 text-rose-950 border border-rose-300 px-2.5 py-1.5 rounded-lg font-bold text-xs cursor-pointer">
+                                মুছুন
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function downloadChecklistPDF() {
+            const container = document.getElementById('admin-booking-list-container');
+            if (!container) return;
+
+            const filterDate = document.getElementById('admin-filter-date')?.value || 'All_Dates';
+            showToast("চেকলিস্ট PDF তৈরি হচ্ছে...");
+
+            try {
+                if (typeof html2canvas !== 'undefined' && window.jspdf) {
+                    const canvas = await html2canvas(container, {
+                        scale: 2,
+                        useCORS: true,
+                        backgroundColor: '#ffffff',
+                        ignoreElements: (el) => el.hasAttribute('data-html2canvas-ignore')
+                    });
+
+                    const imgData = canvas.toDataURL('image/png');
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF('l', 'mm', 'a4');
+                    const pageWidth = pdf.internal.pageSize.getWidth();
+                    const imgWidth = pageWidth - 20;
+                    const imgHeight = (canvas.height * imgWidth) / canvas.width;
+
+                    pdf.setFontSize(12);
+                    pdf.text(`${portalConfig.officeName} - Appointment Checklist (${filterDate})`, 10, 10);
+                    pdf.addImage(imgData, 'PNG', 10, 15, imgWidth, imgHeight);
+                    pdf.save(`CDPO_Checklist_${filterDate}.pdf`);
+                    showToast("✅ বুকিং চেকলিস্ট PDF ডাউনলোড হয়েছে!");
+                } else {
+                    window.print();
+                }
+            } catch (e) {
+                window.print();
+            }
+        }
+
+        function exportAllDataBackup() {
+            const backupPayload = {
+                exportedAt: new Date().toISOString(),
+                officeName: portalConfig.officeName,
+                portalConfig: portalConfig,
+                bookingRecords: cleanOldBookings(bookingRecords)
+            };
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(backupPayload, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", `CDPO_Amarpur_Backup_${getLocalYYYYMMDD()}.json`);
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+            showToast("✅ ব্যাকআপ ফাইল সেভ হয়েছে! এটি গুগল ড্রাইভে রাখতে পারেন।");
+        }
+
+        function importAllDataBackup(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (parsed.portalConfig) {
+                        portalConfig = { ...defaultPortalConfig, ...parsed.portalConfig };
+                        await persistConfig();
+                        renderPortal();
+                    }
+                    if (Array.isArray(parsed.bookingRecords)) {
+                        const valid = cleanOldBookings(parsed.bookingRecords);
+                        for (const item of valid) {
+                            await saveBookingToCloud(item);
+                        }
+                        bookingRecords = valid;
+                        saveLocalCache();
+                        renderBookingList();
+                    }
+                    showToast("✅ ব্যাকআপ থেকে সমস্ত ডাটা সফলভাবে রিস্টোর ও ক্লাউডে সিঙ্ক হয়েছে!");
+                } catch (err) {
+                    showToast("❌ সঠিক ব্যাকআপ JSON ফাইল নির্বাচন করুন।");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        async function toggleBookingStatusByToken(token) {
+            if (!isAdminAuthenticated) return;
+            const idx = bookingRecords.findIndex(b => b.token === token);
+            if (idx === -1) return;
+            const current = bookingRecords[idx].status || "";
+            bookingRecords[idx].status = current.includes("সম্পন্ন") ? "অপেক্ষমান (Pending)" : "সম্পন্ন (Completed)";
+            renderBookingList();
+            await saveBookingToCloud(bookingRecords[idx]);
+            showToast("স্ট্যাটাস আপডেট ও ক্লাউডে সেভ হয়েছে।");
+        }
+
+        async function deleteBookingRecordByToken(token) {
+            if (!isAdminAuthenticated) return;
+            deletedBookingTokensSet.add(token);
+            pendingBookingsMap.delete(token);
+            bookingRecords = bookingRecords.filter(b => b.token !== token);
+            saveLocalCache();
+            renderBookingList();
+            updateSlotAvailability();
+            if (isCloudReady && db && currentUser) {
+                try {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bookings', token));
+                } catch (e) {}
+            }
+            showToast("বুকিং রেকর্ড মুছে ফেলা হয়েছে।");
         }
 
         async function savePortalInfoEdits() {
@@ -4048,86 +4086,76 @@
             const rawLimit = parseInt(document.getElementById('edit-daily-slot-limit').value, 10);
             const rawAadhaarDigits = parseInt(document.getElementById('edit-aadhaar-digit-length').value, 10);
             const rawMobileDigits = parseInt(document.getElementById('edit-mobile-digit-length').value, 10);
-            const newAddress = document.getElementById('edit-office-address').value.trim();
+            const newAddr = document.getElementById('edit-office-address').value.trim();
             const newPhone = document.getElementById('edit-office-phone').value.trim();
             const newBookingIntro = document.getElementById('edit-booking-intro').value.trim();
-            const newBookingExtra = document.getElementById('edit-booking-extra-info').value;
+            const newBookingExtraInfo = document.getElementById('edit-booking-extra-info').value.trim();
             const newSlotRuleNote = document.getElementById('edit-slot-rule-note').value.trim();
-            const newBookingFooter = document.getElementById('edit-booking-footer-info').value;
+            const newBookingFooterInfo = document.getElementById('edit-booking-footer-info').value.trim();
             const newMarquee = document.getElementById('edit-marquee-text').value.trim();
             const n1 = document.getElementById('edit-notice-1').value.trim();
             const n2 = document.getElementById('edit-notice-2').value.trim();
             const n3 = document.getElementById('edit-notice-3').value.trim();
 
-            if (!newName || !newPhone) {
-                showToast("অফিসের নাম এবং নম্বর খালি রাখা যাবে না।");
+            if (!newName || !newAddr || !newPhone) {
+                showToast("⚠️ অফিসের নাম, ঠিকানা ও নম্বর খালি রাখা যাবে না।");
                 return;
             }
             if (!Number.isFinite(rawLimit) || rawLimit < 1 || rawLimit > 200) {
-                showToast("⚠️ দৈনিক স্লট বুকিং লিমিট ১ থেকে ২০০-এর মধ্যে লিখুন।");
+                showToast("⚠️ দৈনিক স্লট বুকিং লিমিট ১ থেকে ২০০-এর মধ্যে দিন।");
+                return;
+            }
+            if (!Number.isFinite(rawAadhaarDigits) || rawAadhaarDigits < 4 || rawAadhaarDigits > 12) {
+                showToast("⚠️ আধার নম্বরের ডিজিট ৪ থেকে ১২-এর মধ্যে নির্বাচন করুন।");
+                return;
+            }
+            if (!Number.isFinite(rawMobileDigits) || rawMobileDigits < 6 || rawMobileDigits > 15) {
+                showToast("⚠️ মোবাইল নম্বরের ডিজিট ৬ থেকে ১৫-এর মধ্যে নির্বাচন করুন।");
                 return;
             }
 
             portalConfig.officeName = newName;
             portalConfig.dailySlotLimit = rawLimit;
-            portalConfig.aadhaarDigitLength = (Number.isFinite(rawAadhaarDigits) && rawAadhaarDigits >= 4 && rawAadhaarDigits <= 12) ? rawAadhaarDigits : 12;
-            portalConfig.mobileDigitLength = (Number.isFinite(rawMobileDigits) && rawMobileDigits >= 6 && rawMobileDigits <= 15) ? rawMobileDigits : 10;
-            portalConfig.officeAddress = newAddress || portalConfig.officeAddress;
+            portalConfig.aadhaarDigitLength = rawAadhaarDigits;
+            portalConfig.mobileDigitLength = rawMobileDigits;
+            portalConfig.officeAddress = newAddr;
             portalConfig.phone = newPhone;
             portalConfig.bookingIntroText = newBookingIntro || defaultPortalConfig.bookingIntroText;
-            portalConfig.bookingExtraInfo = newBookingExtra.trim();
-            portalConfig.slotRuleNote = newSlotRuleNote || `• সকাল ১০:৩০ থেকে বিকাল ০৪:৩০-এর মধ্যে ${toBengaliNumber(rawLimit)}টি স্লট স্বয়ংক্রিয়ভাবে তৈরি হয়েছে এবং একই আধার নম্বর দিয়ে একদিনে ২টির বেশি বুকিং করা যাবে না।`;
-            portalConfig.bookingFooterInfo = newBookingFooter.trim();
-            portalConfig.marqueeText = newMarquee || portalConfig.marqueeText;
-            const updatedNotices = [n1, n2, n3].filter(item => item.length > 0);
-            if (updatedNotices.length > 0) portalConfig.notices = updatedNotices;
+            portalConfig.bookingExtraInfo = newBookingExtraInfo;
+            portalConfig.slotRuleNote = newSlotRuleNote || `• সকাল ১০:৩০ থেকে বিকাল ০৪:৩০-এর মধ্যে ${toBengaliNumber(rawLimit)}টি স্লট স্বয়ংক্রিয়ভাবে তৈরি হয়েছে এবং যে সময়ের স্লট পার হয়ে গেছে তা স্বয়ংক্রিয়ভাবে বন্ধ হয়ে পরবর্তী সময়ে বুকিং করা যাবে।`;
+            portalConfig.bookingFooterInfo = newBookingFooterInfo;
+            portalConfig.marqueeText = newMarquee;
+            portalConfig.notices = [n1, n2, n3].filter(Boolean);
+            if (portalConfig.notices.length === 0) portalConfig.notices = [defaultPortalConfig.notices[0]];
 
             await persistConfig();
             renderPortal();
             updateSlotAvailability();
-            showToast("✅ তথ্য, আধার ও মোবাইল ডিজিট সংখ্যা, স্লট লিমিট ও নোটিশ ক্লাউডে সেভ হয়েছে!");
+            showToast("✅ ইনফো, আধার ও মোবাইল ডিজিট, স্লট লিমিট ও বুকিং তথ্য সেভ হয়েছে!");
         }
 
         function renderAdminLinksManager() {
             const listEl = document.getElementById('admin-links-manager-list');
-            listEl.innerHTML = (portalConfig.links || []).map((l, i) => `
-                <div class="flex items-center justify-between bg-slate-100 p-3 rounded-xl border border-slate-300 text-xs sm:text-sm">
-                    <div class="truncate pr-2">
-                        <strong class="text-slate-950">${escapeHTML(l.title)}</strong>
-                        <div class="text-xs text-slate-700 truncate font-medium">${escapeHTML(l.url)}</div>
+            listEl.innerHTML = (portalConfig.links || []).map((link, idx) => `
+                <div class="flex items-center justify-between bg-slate-100 p-3 rounded-xl border border-slate-300 text-xs sm:text-sm gap-2">
+                    <div class="truncate">
+                        <div class="font-bold text-slate-950 truncate">${escapeHTML(link.title)}</div>
+                        <div class="text-slate-700 truncate">${escapeHTML(link.url)}</div>
                     </div>
-                    <button type="button" onclick="deleteCustomLink(${i})" class="bg-rose-100 text-rose-950 border border-rose-300 hover:bg-rose-200 px-3 py-1.5 rounded-lg font-bold shrink-0 cursor-pointer">
+                    <button type="button" onclick="deleteCustomLink(${idx})" class="bg-rose-100 hover:bg-rose-200 text-rose-950 border border-rose-300 px-3 py-1.5 rounded-lg font-bold shrink-0 cursor-pointer">
                         মুছুন
                     </button>
                 </div>
             `).join('');
-
-            const optListEl = document.getElementById('admin-custom-options-manager-list');
-            if (optListEl) {
-                const sections = portalConfig.customSections || [];
-                optListEl.innerHTML = sections.map((sec, idx) => `
-                    <div class="flex items-center justify-between bg-slate-100 p-3 rounded-xl border border-slate-300 text-xs sm:text-sm">
-                        <div class="truncate pr-2">
-                            <strong class="text-slate-950">${escapeHTML(sec.title)}</strong>
-                            <div class="text-xs text-slate-700 truncate font-medium">${escapeHTML(sec.desc)}</div>
-                        </div>
-                        <button type="button" onclick="deleteCustomPortalOption(${idx})" class="bg-rose-100 text-rose-950 border border-rose-300 hover:bg-rose-200 px-3 py-1.5 rounded-lg font-bold shrink-0 cursor-pointer">
-                            মুছুন
-                        </button>
-                    </div>
-                `).join('');
-            }
         }
 
         async function addNewCustomLink() {
             if (!isAdminAuthenticated) return;
             const title = document.getElementById('new-link-title').value.trim();
             const url = document.getElementById('new-link-url').value.trim();
-            const icon = document.getElementById('new-link-icon').value.trim() || "fas fa-link";
-            if (!title || !url) {
-                showToast("লিংকের নাম এবং URL দিন।");
-                return;
-            }
+            const icon = document.getElementById('new-link-icon').value.trim() || 'fas fa-link';
+            if (!title || !url) return;
+
             if (!portalConfig.links) portalConfig.links = [];
             portalConfig.links.push({ title, url, icon });
             await persistConfig();
@@ -4135,7 +4163,8 @@
             renderAdminLinksManager();
             document.getElementById('new-link-title').value = "";
             document.getElementById('new-link-url').value = "";
-            showToast("✅ নতুন লিংক ক্লাউডে যুক্ত হয়েছে!");
+            document.getElementById('new-link-icon').value = "";
+            showToast("নতুন লিংক ক্লাউডে যুক্ত হয়েছে!");
         }
 
         async function deleteCustomLink(index) {
@@ -4147,30 +4176,47 @@
             showToast("লিংক মুছে ফেলা হয়েছে।");
         }
 
+        function renderAdminCustomOptionsManager() {
+            const listEl = document.getElementById('admin-custom-options-manager-list');
+            if (!listEl) return;
+            const sections = portalConfig.customSections || [];
+            listEl.innerHTML = sections.map((sec, idx) => `
+                <div class="flex items-center justify-between bg-slate-100 p-3 rounded-xl border border-slate-300 text-xs sm:text-sm gap-2">
+                    <div class="truncate">
+                        <div class="font-bold text-slate-950 truncate">${escapeHTML(sec.title)}</div>
+                        <div class="text-slate-700 truncate">${escapeHTML(sec.desc)}</div>
+                    </div>
+                    <button type="button" onclick="deleteCustomPortalOption(${idx})" class="bg-rose-100 hover:bg-rose-200 text-rose-950 border border-rose-300 px-3 py-1.5 rounded-lg font-bold shrink-0 cursor-pointer">
+                        মুছুন
+                    </button>
+                </div>
+            `).join('');
+        }
+
         async function addNewCustomPortalOption() {
             if (!isAdminAuthenticated) return;
             const title = document.getElementById('new-custom-option-title').value.trim();
             const desc = document.getElementById('new-custom-option-desc').value.trim();
             if (!title || !desc) {
-                showToast("শিরোনাম এবং বিবরণ লিখুন।");
+                showToast("⚠️ অনুগ্রহ করে শিরোনাম ও বিবরণ লিখুন।");
                 return;
             }
             if (!portalConfig.customSections) portalConfig.customSections = [];
             portalConfig.customSections.push({ title, desc });
             await persistConfig();
             renderPortal();
-            renderAdminLinksManager();
+            renderAdminCustomOptionsManager();
             document.getElementById('new-custom-option-title').value = "";
             document.getElementById('new-custom-option-desc').value = "";
-            showToast("✅ কাস্টম অপশন ক্লাউডে যোগ হয়েছে!");
+            showToast("✅ নতুন কাস্টম অপশন যুক্ত ও ক্লাউডে সেভ হয়েছে!");
         }
 
-        async function deleteCustomPortalOption(index) {
+        async function deleteCustomPortalOption(idx) {
             if (!isAdminAuthenticated) return;
-            portalConfig.customSections.splice(index, 1);
+            portalConfig.customSections.splice(idx, 1);
             await persistConfig();
             renderPortal();
-            renderAdminLinksManager();
+            renderAdminCustomOptionsManager();
             showToast("কাস্টম অপশন মুছে ফেলা হয়েছে।");
         }
 
@@ -4179,16 +4225,16 @@
             const q = document.getElementById('edit-sec-question').value.trim();
             const a = document.getElementById('edit-sec-answer').value.trim();
             const newPin = document.getElementById('set-new-pin').value.trim();
-            const statusBox = document.getElementById('pin-change-status');
+            const statusEl = document.getElementById('pin-change-status');
 
             if (!q) {
-                showToast("সিকিউরিটি প্রশ্ন খালি রাখা যাবে না।");
+                showToast("⚠️ সিকিউরিটি প্রশ্ন খালি রাখা যাবে না।");
                 return;
             }
             if (newPin && newPin.length < 4) {
-                statusBox.textContent = "⚠️ নতুন পিন কমপক্ষে ৪ অক্ষরের হতে হবে!";
-                statusBox.className = "text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl bg-amber-100 text-amber-950 border border-amber-400";
-                statusBox.classList.remove('hidden');
+                statusEl.textContent = "⚠️ পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে!";
+                statusEl.className = "text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl bg-amber-100 text-amber-950 border border-amber-400";
+                statusEl.classList.remove('hidden');
                 return;
             }
 
@@ -4197,27 +4243,25 @@
             if (newPin) portalConfig.pin = newPin;
 
             await persistConfig();
-            document.getElementById('set-new-pin').value = "";
+            document.getElementById('display-sec-question').textContent = portalConfig.securityQuestion;
             document.getElementById('edit-sec-answer').value = "";
-            statusBox.textContent = "✅ সিকিউরিটি প্রশ্ন, উত্তর এবং পিন ক্লাউডে সেভ হয়েছে!";
-            statusBox.className = "text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-400";
-            statusBox.classList.remove('hidden');
-            showToast("✅ সিকিউরিটি সেটিংস ক্লাউডে সংরক্ষিত!");
+            document.getElementById('set-new-pin').value = "";
+            statusEl.textContent = "✅ সিকিউরিটি প্রশ্ন, উত্তর ও পাসওয়ার্ড ক্লাউডে সেভ হয়েছে!";
+            statusEl.className = "text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl bg-emerald-100 text-emerald-950 border border-emerald-400";
+            statusEl.classList.remove('hidden');
+            showToast("সিকিউরিটি সেটিংস ক্লাউডে সেভ হয়েছে!");
         }
 
-        function sendSlipToWhatsApp() {
-            const url = `https://wa.me/91${encodeURIComponent(portalConfig.phone)}?text=${encodeURIComponent(lastSlipText)}`;
-            window.open(url, '_blank', 'noopener,noreferrer');
-        }
-
-        /* ==================== নতুন ফিচারসমূহ ==================== */
+        /* ==================== নতুন অতিরিক্ত সুবিধাসমূহ (QR, ট্র্যাকার, লাইভ ক্যালেন্ডার, FAQ, Excel, ফর্ম কর্নার, অ্যানালিটিক্স) ==================== */
 
         function openTrackSlipModal() {
             document.getElementById('track-slip-modal').classList.remove('hidden');
-            const inp = document.getElementById('track-query-input');
-            inp.value = "";
             document.getElementById('track-results-container').innerHTML = "";
-            setTimeout(() => inp.focus(), 80);
+            const inp = document.getElementById('track-query-input');
+            if (inp) {
+                inp.value = "";
+                setTimeout(() => inp.focus(), 80);
+            }
         }
 
         function closeTrackSlipModal() {
@@ -4225,54 +4269,53 @@
         }
 
         function searchBookingStatusAndSlip() {
-            const rawQ = (document.getElementById('track-query-input')?.value || '').trim().toUpperCase();
-            const digitsOnlyQ = rawQ.replace(/[^0-9]/g, '');
-            const cleanTokenQ = rawQ.replace(/^#/, '');
-            const resBox = document.getElementById('track-results-container');
+            const rawQ = (document.getElementById('track-query-input')?.value || '').trim();
+            const container = document.getElementById('track-results-container');
+            if (!container) return;
 
-            if (!cleanTokenQ && !digitsOnlyQ) {
-                showToast("⚠️ অনুগ্রহ করে আপনার সম্পূর্ণ টোকেন নম্বর, আধার নম্বর বা মোবাইল নম্বর লিখুন।");
+            if (!rawQ) {
+                showToast("⚠️ অনুগ্রহ করে আপনার সম্পূর্ণ টোকেন নম্বর, আধার নম্বর অথবা মোবাইল নম্বর লিখুন।");
                 return;
             }
 
+            const qToken = rawQ.replace(/^#/, '').trim().toUpperCase();
+            const qDigits = rawQ.replace(/[^0-9]/g, '');
+
             const matches = bookingRecords.filter(b => {
-                const tok = String(b.token || '').trim().toUpperCase();
-                const ph = sanitizeDigitsOnly(b.phone || '', 15);
-                const aadh = sanitizeDigitsOnly(b.aadhaarNumber || b.idFull12 || '', 12);
+                const bToken = String(b.token || '').trim().toUpperCase();
+                const bPhone = String(b.phone || '').replace(/[^0-9]/g, '');
+                const bAadhaar = String(b.aadhaarNumber || b.idFull12 || '').replace(/[^0-9]/g, '');
 
-                const isExactToken = cleanTokenQ.length >= 4 && tok === cleanTokenQ;
-                const isExactPhone = digitsOnlyQ.length >= 6 && ph === digitsOnlyQ;
-                const isExactAadhaar = digitsOnlyQ.length >= 4 && aadh === digitsOnlyQ;
+                const tokenMatched = bToken && qToken === bToken;
+                const phoneMatched = qDigits.length >= 6 && bPhone && qDigits === bPhone;
+                const aadhaarMatched = qDigits.length >= 4 && bAadhaar && qDigits === bAadhaar;
 
-                return isExactToken || isExactPhone || isExactAadhaar;
+                return tokenMatched || phoneMatched || aadhaarMatched;
             });
 
             if (matches.length === 0) {
-                resBox.innerHTML = `<div class="bg-rose-50 border border-rose-300 text-rose-950 p-4 rounded-2xl text-xs sm:text-sm font-bold">❌ দুঃখিত! এই নম্বর বা টোকেনের সাথে মিলে এমন কোনো সক্রিয় বুকিং পাওয়া যায়নি। সম্পূর্ণ টোকেন নম্বর (যেমন: AMP-101), সম্পূর্ণ আধার নম্বর অথবা মোবাইল নম্বর দিন।</div>`;
+                container.innerHTML = `<div class="bg-rose-50 border border-rose-300 text-rose-950 p-4 rounded-2xl text-xs sm:text-sm font-bold">❌ এই তথ্যে কোনো বুকিং রেকর্ড পাওয়া যায়নি। আপনার সম্পূর্ণ টোকেন নম্বর (যেমন: AMP-101), আধার নম্বর অথবা মোবাইল নম্বর সঠিকভাবে লিখে আবার খুঁজুন।</div>`;
                 return;
             }
 
-            resBox.innerHTML = matches.map(b => {
+            container.innerHTML = matches.map(b => {
                 const isDone = (b.status || '').includes("সম্পন্ন");
-                const rawAadhaar = b.aadhaarNumber || b.idFull12 || "";
-                const formattedAadhaar = rawAadhaar
-                    ? formatConfiguredAadhaarDisplay(rawAadhaar, b.aadhaarDigits || rawAadhaar.length)
-                    : (b.idLast4 ? `XXXX-XXXX-${b.idLast4}` : '—');
                 return `
                     <div class="bg-slate-50 border-2 border-teal-400 rounded-2xl p-4 space-y-2.5 text-xs sm:text-sm">
-                        <div class="flex items-center justify-between flex-wrap gap-2 border-b border-slate-200 pb-2">
+                        <div class="flex items-center justify-between gap-2 flex-wrap border-b border-slate-200 pb-2">
                             <span class="font-extrabold text-teal-950 text-base">টোকেন: #${escapeHTML(b.token)}</span>
-                            <span class="px-3 py-1 rounded-full text-xs font-bold ${isDone ? 'bg-emerald-100 text-emerald-950 border border-emerald-400' : 'bg-amber-100 text-amber-950 border border-amber-400'}">${escapeHTML(b.status)}</span>
+                            <span class="px-3 py-1 rounded-full font-bold text-xs ${isDone ? 'bg-emerald-100 text-emerald-950 border border-emerald-400' : 'bg-amber-100 text-amber-950 border border-amber-400'}">${escapeHTML(b.status)}</span>
                         </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-900 font-semibold">
-                            <div>আবেদনকারীর নাম: <strong>${escapeHTML(b.name || '—')}</strong></div>
-                            <div>আধার নম্বর: <strong>${escapeHTML(formattedAadhaar)}</strong></div>
-                            <div>সেবার ধরন: <strong class="text-teal-950">${escapeHTML(b.service)}</strong></div>
-                            <div>তারিখ ও সময়: <strong class="text-teal-950">${escapeHTML(b.date)} (${escapeHTML(b.slot)})</strong></div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-slate-950">
+                            <div><span class="text-slate-600 font-semibold">নাম:</span> <strong>${escapeHTML(b.name || '—')}</strong></div>
+                            <div><span class="text-slate-600 font-semibold">মোবাইল:</span> <strong>${escapeHTML(b.phone || '—')}</strong></div>
+                            <div class="sm:col-span-2"><span class="text-slate-600 font-semibold">সেবা:</span> <strong class="text-teal-950">${escapeHTML(b.service)}</strong></div>
+                            <div><span class="text-slate-600 font-semibold">তারিখ ও সময়:</span> <strong>${escapeHTML(b.date)} (${escapeHTML(b.slot)})</strong></div>
+                            <div><span class="text-slate-600 font-semibold">চার্জ:</span> <strong class="text-emerald-950">${escapeHTML(b.fee || '—')}</strong></div>
                         </div>
-                        <div class="pt-2">
-                            <button type="button" onclick="loadExistingBookingToSlip('${escapeHTML(b.token)}')" class="w-full bg-teal-900 hover:bg-teal-950 text-white font-bold py-2.5 rounded-xl text-xs sm:text-sm cursor-pointer flex items-center justify-center gap-2">
-                                <i class="fas fa-file-pdf"></i> এই বুকিং স্লিপটি খুলুন ও PDF ডাউনলোড করুন
+                        <div class="pt-1 flex justify-end">
+                            <button type="button" onclick="loadFoundSlipIntoView('${escapeHTML(b.token)}')" class="bg-teal-900 hover:bg-teal-950 text-white font-bold px-4 py-2 rounded-xl text-xs cursor-pointer flex items-center gap-1.5">
+                                <i class="fas fa-file-pdf"></i> স্লিপ খুলুন ও PDF ডাউনলোড করুন
                             </button>
                         </div>
                     </div>
@@ -4280,35 +4323,41 @@
             }).join('');
         }
 
-        function loadExistingBookingToSlip(token) {
+        function loadFoundSlipIntoView(token) {
             const b = bookingRecords.find(item => item.token === token);
             if (!b) return;
             closeTrackSlipModal();
             switchView('booking');
 
             lastGeneratedToken = b.token;
-            const rawAadhaar = b.aadhaarNumber || b.idFull12 || "";
-            const formattedAadhaar = rawAadhaar
-                ? formatConfiguredAadhaarDisplay(rawAadhaar, b.aadhaarDigits || rawAadhaar.length)
-                : (b.idLast4 ? `XXXX-XXXX-${b.idLast4}` : "");
-            const aadhaarLbl = b.isChildEnrollment ? "বাবা বা মায়ের আধার নম্বর:" : "আধার নম্বর:";
+            const rawAadhaar = sanitizeDigitsOnly(b.aadhaarNumber || b.idFull12 || "", 12);
+            const digitsCount = b.aadhaarDigits || (rawAadhaar.length || 12);
+            const digitsBn = toBengaliNumber(digitsCount);
+            const formattedAadhaar = rawAadhaar ? formatConfiguredAadhaarDisplay(rawAadhaar, digitsCount) : (b.idLast4 || '');
+            const aadhaarLbl = b.isChildEnrollment ? `বাবা বা মায়ের আধার নম্বর (${digitsBn} ডিজিট):` : `আধার নম্বর (${digitsBn} ডিজিট):`;
+
+            document.getElementById('slip-row-name')?.classList.toggle('hidden', !b.name);
+            document.getElementById('slip-row-parent')?.classList.toggle('hidden', !b.parentGuardianName);
+            document.getElementById('slip-row-last4')?.classList.toggle('hidden', !formattedAadhaar);
+            document.getElementById('slip-row-phone')?.classList.toggle('hidden', !b.phone);
+            document.getElementById('slip-row-address')?.classList.toggle('hidden', !b.address);
 
             document.getElementById('slip-token').textContent = "#" + b.token;
-            document.getElementById('slip-name').textContent = b.name || "";
-            document.getElementById('slip-parent-guardian-name').textContent = b.parentGuardianName || "";
+            document.getElementById('slip-name').textContent = b.name || '';
+            document.getElementById('slip-parent-guardian-name').textContent = b.parentGuardianName || '';
             document.getElementById('slip-aadhaar-label-text').textContent = aadhaarLbl;
             document.getElementById('slip-id-last4').textContent = formattedAadhaar;
-            document.getElementById('slip-phone').textContent = b.phone || "";
-            document.getElementById('slip-address').textContent = b.address || "";
-            document.getElementById('slip-service').textContent = b.service || "";
+            document.getElementById('slip-phone').textContent = b.phone || '';
+            document.getElementById('slip-address').textContent = b.address || '';
+            document.getElementById('slip-service').textContent = b.service || '';
             document.getElementById('slip-datetime').textContent = `${b.date} (${b.slot})`;
-            document.getElementById('slip-fee').textContent = b.fee || "₹৭৫";
+            document.getElementById('slip-fee').textContent = b.fee || '';
 
             const slipCustomEl = document.getElementById('slip-custom-fields-list');
             if (slipCustomEl) {
                 if (Array.isArray(b.customFields) && b.customFields.length > 0) {
                     slipCustomEl.classList.remove('hidden');
-                    slipCustomEl.innerHTML = b.customFields.map(cf => `<div><span class="text-slate-800 font-semibold">${escapeHTML(cf.label)}:</span> <strong class="text-slate-950">${escapeHTML(cf.value)}</strong></div>`).join('');
+                    slipCustomEl.innerHTML = b.customFields.map(cf => `<div><span class="text-slate-800 font-semibold">${escapeHTML(cf.label)}:</span> <strong class="text-slate-950 block sm:inline">${escapeHTML(cf.value)}</strong></div>`).join('');
                 } else {
                     slipCustomEl.classList.add('hidden');
                     slipCustomEl.innerHTML = "";
@@ -4317,14 +4366,7 @@
 
             const slipCard = document.getElementById('booking-slip-card');
             slipCard.classList.remove('hidden');
-            renderSlipVerificationQR({
-                token: b.token,
-                name: b.name,
-                service: b.service,
-                date: b.date,
-                slot: b.slot,
-                phone: b.phone
-            });
+            renderSlipVerificationQR(b);
             slipCard.scrollIntoView({ behavior: 'smooth' });
             showToast(`✅ টোকেন #${b.token}-এর স্লিপ লোড হয়েছে!`);
         }
@@ -4341,153 +4383,108 @@
         function renderLiveCalendarGrid() {
             const grid = document.getElementById('live-calendar-grid');
             if (!grid) return;
-
             const limit = getEffectiveDailyLimit();
-            const customHolidays = portalConfig.customHolidays || [];
-            const dayNamesBn = ["রবিবার", "সোমবার", "মঙ্গলবার", "বুধবার", "বৃহস্পতিবার", "শুক্রবার", "শনিবার"];
+            const dayNamesBn = ['রবিবার', 'সোমবার', 'মঙ্গলবার', 'বুধবার', 'বৃহস্পতিবার', 'শুক্রবার', 'শনিবার'];
+            const cards = [];
+            const baseDate = new Date();
+            const todayStr = getLocalYYYYMMDD(baseDate);
+            const totalSlotsCount = generateDynamicTimeSlots(limit).length;
 
-            let cardsHtml = "";
-            for (let i = 0; i < 10; i++) {
-                const d = new Date();
-                d.setDate(d.getDate() + i);
+            for (let i = 0; i < 16; i++) {
+                const d = new Date(baseDate);
+                d.setDate(baseDate.getDate() + i);
                 const dateStr = getLocalYYYYMMDD(d);
                 const dayIdx = d.getDay();
                 const dayName = dayNamesBn[dayIdx];
+                const isWeekend = (dayIdx === 0 || dayIdx === 6);
+                const isGovtHol = govtHolidays2026.includes(dateStr);
+                const customHol = (portalConfig.customHolidays || []).find(h => h.date === dateStr);
 
-                const isWeekend = dayIdx === 0 || dayIdx === 6;
-                const isGovtHoliday = govtHolidays2026.includes(dateStr);
-                const customHol = customHolidays.find(h => h.date === dateStr);
-
-                const bookedCount = bookingRecords.filter(b => b.date === dateStr).length;
-                const availableCount = Math.max(0, limit - bookedCount);
-
-                if (isWeekend || isGovtHoliday || customHol) {
-                    const reason = isWeekend ? "সাপ্তাহিক ছুটি (শনি/রবি)" : (customHol ? customHol.reason : "সরকারি ছুটির দিন");
-                    cardsHtml += `
-                        <div class="p-4 rounded-2xl border-2 border-rose-300 bg-rose-50 flex items-center justify-between gap-2">
+                if (isWeekend || isGovtHol || customHol) {
+                    const reason = isWeekend ? "সাপ্তাহিক ছুটি (শনি/রবি)" : (isGovtHol ? "সরকারি ছুটির দিন" : (customHol.reason || "বিশেষ ছুটি"));
+                    cards.push(`
+                        <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-4 flex items-center justify-between gap-2">
                             <div>
-                                <div class="font-bold text-slate-950 text-sm">${escapeHTML(dateStr)} (${dayName})</div>
-                                <div class="text-xs font-bold text-rose-900 mt-0.5">🔴 অফিস বন্ধ • ${escapeHTML(reason)}</div>
+                                <div class="font-extrabold text-rose-950 text-sm">${escapeHTML(dateStr)} (${dayName})</div>
+                                <div class="text-xs text-rose-800 font-bold mt-0.5">🔴 অফিস বন্ধ: ${escapeHTML(reason)}</div>
                             </div>
-                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-200 text-rose-950">বন্ধ</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-rose-200 text-rose-950 text-xs font-extrabold shrink-0">বন্ধ</span>
                         </div>
-                    `;
-                } else if (availableCount === 0) {
-                    cardsHtml += `
-                        <div class="p-4 rounded-2xl border-2 border-rose-300 bg-rose-50 flex items-center justify-between gap-2">
-                            <div>
-                                <div class="font-bold text-slate-950 text-sm">${escapeHTML(dateStr)} (${dayName})</div>
-                                <div class="text-xs font-bold text-rose-900 mt-0.5">🔴 সব স্লট বুক হয়ে গেছে (${toBengaliNumber(limit)}/${toBengaliNumber(limit)})</div>
-                            </div>
-                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-rose-200 text-rose-950">পূর্ণ</span>
-                        </div>
-                    `;
+                    `);
                 } else {
-                    cardsHtml += `
-                        <div class="p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-50/80 flex items-center justify-between gap-2">
+                    const bookedForDate = bookingRecords.filter(b => b.date === dateStr);
+                    const bookedSet = new Set(bookedForDate.map(b => b.slot));
+                    const slotsList = generateDynamicTimeSlots(limit);
+                    let remaining = 0;
+                    slotsList.forEach((s, idx) => {
+                        if (!bookedSet.has(s) && !isSlotTimePassedForDate(dateStr, idx, totalSlotsCount)) {
+                            remaining++;
+                        }
+                    });
+                    const isFull = remaining === 0;
+                    const closedNote = (dateStr === todayStr && isFull) ? 'সময় শেষ / স্লট পূর্ণ' : 'স্লট পূর্ণ';
+                    cards.push(`
+                        <div class="${isFull ? 'bg-rose-50 border-rose-300' : 'bg-emerald-50 border-emerald-400'} border-2 rounded-2xl p-4 flex items-center justify-between gap-2">
                             <div>
-                                <div class="font-bold text-slate-950 text-sm">${escapeHTML(dateStr)} (${dayName})</div>
-                                <div class="text-xs font-bold text-emerald-950 mt-0.5">🟢 খালি স্লট: ${toBengaliNumber(availableCount)} / ${toBengaliNumber(limit)}টি</div>
+                                <div class="font-extrabold text-slate-950 text-sm">${escapeHTML(dateStr)} (${dayName})</div>
+                                <div class="text-xs font-bold mt-0.5 ${isFull ? 'text-rose-900' : 'text-emerald-950'}">
+                                    ${isFull ? `🔴 ${closedNote} (০ / ${toBengaliNumber(limit)})` : `🟢 খালি স্লট: ${toBengaliNumber(remaining)} / ${toBengaliNumber(limit)}টি`}
+                                </div>
                             </div>
-                            <button type="button" onclick="selectDateFromCalendar('${escapeHTML(dateStr)}')" class="bg-teal-900 hover:bg-teal-950 text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer shrink-0">
-                                বুক করুন
-                            </button>
+                            ${isFull
+                                ? `<span class="px-3 py-1.5 rounded-xl bg-rose-200 text-rose-950 text-xs font-extrabold shrink-0">বন্ধ</span>`
+                                : `<button type="button" onclick="selectDateFromLiveCalendar('${escapeHTML(dateStr)}')" class="bg-teal-900 hover:bg-teal-950 text-white text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer shrink-0">বুক করুন</button>`
+                            }
                         </div>
-                    `;
+                    `);
                 }
             }
-            grid.innerHTML = cardsHtml;
+            grid.innerHTML = cards.join('');
         }
 
-        function selectDateFromCalendar(dateStr) {
+        function selectDateFromLiveCalendar(dateStr) {
             closeLiveCalendarModal();
             switchView('booking');
-            const dateInput = document.getElementById('book-date');
-            if (dateInput) {
-                dateInput.value = dateStr;
+            const dateInp = document.getElementById('book-date');
+            if (dateInp) {
+                dateInp.value = dateStr;
                 validateBookingDate();
             }
-        }
-
-        function renderAdminAnalyticsSummary() {
-            const todayStr = getLocalYYYYMMDD();
-            const valid = cleanOldBookings(bookingRecords);
-
-            const todayCount = valid.filter(b => b.date === todayStr).length;
-            const totalCount = valid.length;
-            const completedCount = valid.filter(b => (b.status || '').includes('সম্পন্ন')).length;
-            const pendingCount = Math.max(0, totalCount - completedCount);
-
-            document.getElementById('stat-today-total').textContent = toBengaliNumber(todayCount);
-            document.getElementById('stat-all-total').textContent = toBengaliNumber(totalCount);
-            document.getElementById('stat-completed-total').textContent = toBengaliNumber(completedCount);
-            document.getElementById('stat-pending-total').textContent = toBengaliNumber(pendingCount);
-
-            const breakdownEl = document.getElementById('analytics-service-breakdown');
-            if (!breakdownEl) return;
-
-            if (totalCount === 0) {
-                breakdownEl.innerHTML = `<p class="text-xs sm:text-sm text-slate-700 font-semibold">বর্তমানে কোনো বুকিং পরিসংখ্যান নেই।</p>`;
-                return;
-            }
-
-            const counts = {};
-            valid.forEach(b => {
-                const srv = b.service || 'অন্যান্য সেবা';
-                counts[srv] = (counts[srv] || 0) + 1;
-            });
-
-            const sortedEntries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-            breakdownEl.innerHTML = sortedEntries.map(([srv, cnt]) => {
-                const pct = Math.round((cnt / totalCount) * 100);
-                return `
-                    <div class="space-y-1">
-                        <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-950">
-                            <span>${escapeHTML(srv)}</span>
-                            <span class="text-teal-950">${toBengaliNumber(cnt)} জন (${toBengaliNumber(pct)}%)</span>
-                        </div>
-                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
-                            <div class="h-full bg-teal-800 rounded-full" style="width: ${pct}%"></div>
-                        </div>
-                    </div>
-                `;
-            }).join('');
         }
 
         function openFaqModal() {
             document.getElementById('faq-modal').classList.remove('hidden');
             const faqs = [
                 {
-                    q: "১. অনলাইন অ্যাপয়েন্টমেন্ট স্লট বুকিং করতে কি কোনো টাকা লাগে?",
-                    a: "না, অনলাইন স্লট বুকিং সম্পূর্ণ বিনামূল্যে। শুধুমাত্র অফিসে এসে নির্ধারিত সরকারি চার্জ (যেমন ডেমোগ্রাফিক আপডেট ₹৭৫, বায়োমেট্রিক ₹১২৫ এবং ০-৫ ও ৫-১৮ বছর নতুন এনরোলমেন্ট সম্পূর্ণ বিনামূল্যে ₹০) জমা দিতে হবে।"
+                    q: "১. অনলাইন অ্যাপয়েন্টমেন্ট বুকিং করতে কি কোনো টাকা লাগে?",
+                    a: "না, এই পোর্টালে অনলাইন স্লট বুকিং সম্পূর্ণ বিনামূল্যে। শুধুমাত্র আধারের নির্ধারিত সরকারি ফি (যেমন ডেমোগ্রাফিক আপডেট ₹৭৫, বায়োমেট্রিক আপডেট ₹১২৫, এবং ০-৫ ও ৫-১৮ বছর নতুন এনরোলমেন্ট সম্পূর্ণ বিনামূল্যে ₹০) অফিসে কাজের সময় জমা দিতে হবে।"
                 },
                 {
-                    q: "২. একটি আধার নম্বর দিয়ে একদিনে কয়টি বুকিং করা যায়?",
-                    a: "একই আধার নম্বর দিয়ে একদিনে সর্বোচ্চ ২টি অ্যাপয়েন্টমেন্ট বুক করা যাবে।"
+                    q: "২. অফিসের কাজের সময় ও সাপ্তাহিক ছুটির দিন কবে?",
+                    a: "অফিস সকাল ১০:৩০ থেকে বিকাল ০৪:৩০ পর্যন্ত খোলা থাকে। প্রতি শনিবার ও রবিবার এবং সরকারি ছুটির দিনে অফিস বন্ধ থাকে।"
                 },
                 {
-                    q: "৩. ০-৫ বছর বা ৫-১৮ বছর বয়সীদের নতুন আধার কার্ড করতে কী লাগবে?",
-                    a: "শিশুর মূল জন্ম শংসাপত্র (Original Birth Certificate) এবং বাবা বা মায়ের আপডেটেড আধার কার্ড (বায়োমেট্রিক ও ঠিকানা আপডেটসহ) আবশ্যক। আবেদনের সময় বাবা বা মায়ের উপস্থিতি বাধ্যতামূলক।"
+                    q: "৩. ডকুমেন্ট তালিকায় আমার ডকুমেন্ট না থাকলে কী করব?",
+                    a: "আপনি যে কাজটি আপডেট করবেন (নাম, ঠিকানা বা জন্ম তারিখ) সেই অপশনে ক্লিক করে বুকিং করে নিতে পারেন এবং পরবর্তী সময়ে অফিসে এসে UIDAI গাইডলাইন অনুসারে অন্য বৈধ ডকুমেন্ট দেখিয়ে আপডেট করতে পারবেন।"
                 },
                 {
-                    q: "৪. বুকিং করার পর স্লিপ হারিয়ে গেলে কীভাবে পুনরায় ডাউনলোড করব?",
-                    a: "উপরের ডানদিকের থ্রি-ডট (⋮) মেনু থেকে 'বুকিং স্ট্যাটাস ও স্লিপ ডাউনলোড' অপশনে ক্লিক করে আপনার টোকেন নম্বর, আধার নম্বর বা মোবাইল নম্বর দিয়ে পুনরায় PDF স্লিপ ডাউনলোড করতে পারবেন।"
+                    q: "৪. ০-৫ বছর শিশুর নতুন আধার কার্ড করতে কী কী শর্ত লাগবে?",
+                    a: "মা ও বাবার আধার কার্ডে বায়োমেট্রিক ও ঠিকানা আপডেট থাকতে হবে এবং বাবার নাম ও মায়ের নাম শিশুর বার্থ সার্টিফিকেটের (Birth Certificate) সাথে হুবহু মিল থাকতে হবে।"
                 },
                 {
-                    q: "৫. অফিসে আসার সময় কী কী সাথে আনতে হবে?",
-                    a: "ডাউনলোড করা বুকিং স্লিপের প্রিন্ট বা মোবাইল কপি এবং নির্বাচিত সেবার জন্য প্রয়োজনীয় মূল (Original) ডকুমেন্টগুলো অবশ্যই সাথে নিয়ে নির্ধারিত সময়ে উপস্থিত থাকবেন।"
+                    q: "৫. অফিসে যোগাযোগ করার সঠিক নিয়ম কী?",
+                    a: `শুধুমাত্র হোয়াটসঅ্যাপে মেসেজের মাধ্যমে যোগাযোগ করবেন (${portalConfig.phone}), দয়া করে সরাসরি ফোন কল করবেন না।`
                 }
             ];
-
-            document.getElementById('faq-list-container').innerHTML = faqs.map(item => `
-                <details class="group bg-slate-50 border border-slate-300 rounded-2xl p-4 open:bg-indigo-50/50 open:border-indigo-400 transition">
-                    <summary class="font-bold text-sm sm:text-base text-slate-950 cursor-pointer flex items-center justify-between gap-2 list-none">
-                        <span>${escapeHTML(item.q)}</span>
-                        <i class="fas fa-chevron-down text-xs text-indigo-800 group-open:rotate-180 transition"></i>
-                    </summary>
-                    <p class="text-xs sm:text-sm text-slate-900 font-semibold mt-2.5 pt-2.5 border-t border-slate-200 leading-relaxed">${escapeHTML(item.a)}</p>
-                </details>
-            `).join('');
+            const container = document.getElementById('faq-list-container');
+            if (container) {
+                container.innerHTML = faqs.map(item => `
+                    <div class="bg-slate-50 border border-slate-300 rounded-2xl p-4 space-y-1.5">
+                        <h4 class="font-bold text-sm sm:text-base text-teal-950">${escapeHTML(item.q)}</h4>
+                        <p class="text-xs sm:text-sm text-slate-900 font-medium leading-relaxed">${escapeHTML(item.a)}</p>
+                    </div>
+                `).join('');
+            }
         }
 
         function closeFaqModal() {
@@ -4498,48 +4495,128 @@
             document.getElementById('public-forms-modal').classList.remove('hidden');
             const forms = [
                 {
-                    title: "Aadhaar Enrolment & Update Form (সকল বয়সের জন্য অফিসিয়াল ফর্ম)",
-                    desc: "নতুন আধার এনরোলমেন্ট এবং নাম, ঠিকানা, জন্ম তারিখ ও বায়োমেট্রিক আপডেটের অফিসিয়াল ফর্ম।",
-                    url: "https://uidai.gov.in/images/aadhaar_enrolment_correction_form_version_2.1.pdf",
-                    icon: "fas fa-file-pdf text-rose-700"
+                    title: "UIDAI অফিসিয়াল সাপোর্টিং ডকুমেন্ট তালিকা (PDF)",
+                    desc: "নাম, জন্ম তারিখ, ঠিকানা ও সম্পর্কের প্রমাণের জন্য গৃহীত সরকারি ডকুমেন্টের পূর্ণাঙ্গ তালিকা।",
+                    url: "https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf"
                 },
                 {
-                    title: "List of Supporting Documents 2026 (বৈধ ডকুমেন্টের পূর্ণাঙ্গ তালিকা)",
-                    desc: "UIDAI অনুমোদিত পরিচয়পত্র, ঠিকানা ও জন্ম তারিখের প্রমাণপত্রের সরকারি তালিকা PDF।",
-                    url: "https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf",
-                    icon: "fas fa-file-shield text-teal-800"
+                    title: "আধার এনরোলমেন্ট ও আপডেট ফর্ম (Certificate / Update Form)",
+                    desc: "UIDAI অফিসিয়াল পোর্টাল থেকে এনরোলমেন্ট ও আপডেট ফর্ম ডাউনলোড করুন।",
+                    url: "https://uidai.gov.in/en/my-aadhaar/downloads/enrolment-and-update-forms.html"
                 },
                 {
-                    title: "Certificate for Aadhaar Enrolment/Update (গেজেটেড অফিসার / প্রধান শিক্ষক সার্টিফিকেট ফর্ম)",
-                    desc: "যাদের সাধারণ ডকুমেন্ট নেই তাদের জন্য স্ট্যান্ডার্ড সার্টিফিকেট ফরম্যাট।",
-                    url: "https://uidai.gov.in/images/commdoc/valid_documents_list.pdf",
-                    icon: "fas fa-file-signature text-indigo-800"
+                    title: "UIDAI সেলফ-সার্ভিস ও স্ট্যাটাস চেক পোর্টাল",
+                    desc: "আপনার আধার আপডেট স্ট্যাটাস বা পিভিসি কার্ড অর্ডার করতে অফিসিয়াল পোর্টালে যান।",
+                    url: "https://myaadhaar.uidai.gov.in/"
                 }
             ];
-
-            document.getElementById('public-forms-list').innerHTML = forms.map(f => `
-                <div class="bg-slate-50 border border-slate-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex items-start gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-white border border-slate-300 flex items-center justify-center text-lg shrink-0">
-                            <i class="${f.icon}"></i>
-                        </div>
+            const listEl = document.getElementById('public-forms-list');
+            if (listEl) {
+                listEl.innerHTML = forms.map(f => `
+                    <div class="bg-slate-50 border border-slate-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div>
                             <h4 class="font-bold text-sm text-slate-950">${escapeHTML(f.title)}</h4>
-                            <p class="text-xs text-slate-800 font-semibold mt-0.5">${escapeHTML(f.desc)}</p>
+                            <p class="text-xs text-slate-700 font-medium mt-0.5">${escapeHTML(f.desc)}</p>
                         </div>
+                        <a href="${sanitizeURL(f.url)}" target="_blank" rel="noopener noreferrer" class="bg-sky-900 hover:bg-sky-950 text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0 inline-flex items-center justify-center gap-1.5">
+                            <i class="fas fa-download"></i> ডাউনলোড / খুলুন
+                        </a>
                     </div>
-                    <a href="${sanitizeURL(f.url)}" target="_blank" rel="noopener noreferrer" class="bg-sky-800 hover:bg-sky-900 text-white text-xs font-bold px-4 py-2.5 rounded-xl shrink-0 text-center transition">
-                        <i class="fas fa-download mr-1"></i> ডাউনলোড PDF
-                    </a>
-                </div>
-            `).join('');
+                `).join('');
+            }
         }
 
         function closePublicFormsModal() {
             document.getElementById('public-forms-modal').classList.add('hidden');
         }
 
-        // উইন্ডো গ্লোবাল ফাংশন বাইন্ডিং
+        function exportBookingsToCSV() {
+            if (!isAdminAuthenticated) {
+                openAdminModal('bookings');
+                showToast("⚠️ Excel / CSV ডাউনলোড করতে প্রথমে অ্যাডমিন পাসওয়ার্ড দিন।");
+                return;
+            }
+            const validBookings = cleanOldBookings(bookingRecords);
+            if (validBookings.length === 0) {
+                showToast("⚠️ এক্সপোর্ট করার মতো কোনো বুকিং ডাটা নেই।");
+                return;
+            }
+            const headers = ["Token", "Applicant Name", "Parent/Guardian", "Aadhaar Number", "Mobile", "Address", "Service", "Fee", "Date", "Slot", "Status"];
+            const rows = validBookings.map(b => [
+                b.token || "",
+                b.name || "",
+                b.parentGuardianName || "",
+                b.aadhaarNumber || b.idFull12 || b.idLast4 || "",
+                b.phone || "",
+                b.address || "",
+                b.service || "",
+                b.fee || "",
+                b.date || "",
+                b.slot || "",
+                b.status || ""
+            ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(","));
+
+            const csvContent = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `CDPO_Amarpur_Bookings_${getLocalYYYYMMDD()}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast("✅ Excel / CSV ফাইল ডাউনলোড হয়েছে!");
+        }
+
+        function renderAdminAnalyticsSummary() {
+            const valid = cleanOldBookings(bookingRecords);
+            const todayStr = getLocalYYYYMMDD();
+            const todayCount = valid.filter(b => b.date === todayStr).length;
+            const completedCount = valid.filter(b => (b.status || '').includes("সম্পন্ন")).length;
+            const pendingCount = valid.length - completedCount;
+
+            const setVal = (id, num) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = toBengaliNumber(num);
+            };
+            setVal('stat-today-total', todayCount);
+            setVal('stat-all-total', valid.length);
+            setVal('stat-completed-total', completedCount);
+            setVal('stat-pending-total', pendingCount);
+
+            const breakdownEl = document.getElementById('analytics-service-breakdown');
+            if (!breakdownEl) return;
+
+            if (valid.length === 0) {
+                breakdownEl.innerHTML = `<p class="text-xs sm:text-sm text-slate-700 font-semibold">এখনও কোনো বুকিং পরিসংখ্যান তৈরি হয়নি।</p>`;
+                return;
+            }
+
+            const serviceCounts = {};
+            valid.forEach(b => {
+                const srv = b.service || 'অন্যান্য';
+                serviceCounts[srv] = (serviceCounts[srv] || 0) + 1;
+            });
+
+            const sortedServices = Object.entries(serviceCounts).sort((a, b) => b[1] - a[1]);
+            breakdownEl.innerHTML = sortedServices.map(([srv, count]) => {
+                const pct = Math.round((count / valid.length) * 100);
+                return `
+                    <div class="space-y-1">
+                        <div class="flex items-center justify-between text-xs sm:text-sm font-bold text-slate-950">
+                            <span class="truncate pr-2">${escapeHTML(srv)}</span>
+                            <span class="shrink-0 text-teal-950">${toBengaliNumber(count)} জন (${toBengaliNumber(pct)}%)</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="h-full bg-teal-900 rounded-full" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.setPortalLanguage = setPortalLanguage;
         window.switchView = switchView;
         window.toggleThreeDotMenu = toggleThreeDotMenu;
         window.closeThreeDotMenu = closeThreeDotMenu;
@@ -4550,24 +4627,12 @@
         window.quickSelectDocInEditor = quickSelectDocInEditor;
         window.appendNewDocumentToEditor = appendNewDocumentToEditor;
         window.bookWithService = bookWithService;
+        window.updateBookingDocPreview = updateBookingDocPreview;
         window.handleServiceTypeChange = handleServiceTypeChange;
         window.handleConfiguredAadhaarInput = handleConfiguredAadhaarInput;
+        window.handleDigitLimitInput = handleDigitLimitInput;
         window.closeYouthEnrollmentPopup = closeYouthEnrollmentPopup;
         window.focusParentAadhaarFromPopup = focusParentAadhaarFromPopup;
-        window.setPortalLanguage = setPortalLanguage;
-        window.openFileVaultModal = openFileVaultModal;
-        window.closeFileVaultModal = closeFileVaultModal;
-        window.lockFileVaultSession = lockFileVaultSession;
-        window.verifyFileVaultPin = verifyFileVaultPin;
-        window.openVaultForgotBox = openVaultForgotBox;
-        window.backToVaultLogin = backToVaultLogin;
-        window.resetVaultForgottenPassword = resetVaultForgottenPassword;
-        window.saveFileVaultSecuritySettings = saveFileVaultSecuritySettings;
-        window.addFileToVault = addFileToVault;
-        window.downloadVaultFile = downloadVaultFile;
-        window.deleteVaultFile = deleteVaultFile;
-        window.handleDigitLimitInput = handleDigitLimitInput;
-        window.updateBookingDocPreview = updateBookingDocPreview;
         window.validateBookingDate = validateBookingDate;
         window.handleBookingSubmit = handleBookingSubmit;
         window.downloadBookingSlipPDF = downloadBookingSlipPDF;
@@ -4581,60 +4646,74 @@
         window.backToAdminLogin = backToAdminLogin;
         window.resetForgottenPassword = resetForgottenPassword;
         window.switchAdminTab = switchAdminTab;
+        window.savePortalInfoEdits = savePortalInfoEdits;
         window.loadDocCategoryIntoAdminEditor = loadDocCategoryIntoAdminEditor;
         window.saveDocCategoryEdits = saveDocCategoryEdits;
         window.addCustomHoliday = addCustomHoliday;
         window.removeCustomHoliday = removeCustomHoliday;
-        window.clearDateFilter = clearDateFilter;
-        window.downloadChecklistPDF = downloadChecklistPDF;
-        window.renderBookingList = renderBookingList;
-        window.toggleBookingStatusByToken = toggleBookingStatusByToken;
-        window.deleteBookingByToken = deleteBookingByToken;
-        window.exportAllDataBackup = exportAllDataBackup;
-        window.importAllDataBackup = importAllDataBackup;
-        window.exportBookingsToCSV = exportBookingsToCSV;
-        window.savePortalInfoEdits = savePortalInfoEdits;
         window.addNewCustomLink = addNewCustomLink;
         window.deleteCustomLink = deleteCustomLink;
         window.addNewCustomPortalOption = addNewCustomPortalOption;
         window.deleteCustomPortalOption = deleteCustomPortalOption;
-        window.saveSecuritySettings = saveSecuritySettings;
-        window.toggleFieldOptionsInput = toggleFieldOptionsInput;
         window.addCustomBookingField = addCustomBookingField;
         window.deleteCustomBookingField = deleteCustomBookingField;
+        window.toggleFieldOptionsInput = toggleFieldOptionsInput;
         window.deleteStandardBookingField = deleteStandardBookingField;
         window.restoreStandardBookingField = restoreStandardBookingField;
         window.restoreAllStandardFields = restoreAllStandardFields;
+        window.saveSecuritySettings = saveSecuritySettings;
+        window.renderBookingList = renderBookingList;
+        window.clearDateFilter = clearDateFilter;
+        window.filterBySpecificDate = filterBySpecificDate;
+        window.downloadChecklistPDF = downloadChecklistPDF;
+        window.exportAllDataBackup = exportAllDataBackup;
+        window.importAllDataBackup = importAllDataBackup;
+        window.toggleBookingStatusByToken = toggleBookingStatusByToken;
+        window.deleteBookingRecordByToken = deleteBookingRecordByToken;
+        window.openFileVaultModal = openFileVaultModal;
+        window.closeFileVaultModal = closeFileVaultModal;
+        window.lockFileVaultSession = lockFileVaultSession;
+        window.verifyFileVaultPin = verifyFileVaultPin;
+        window.openVaultForgotBox = openVaultForgotBox;
+        window.backToVaultLogin = backToVaultLogin;
+        window.resetVaultForgottenPassword = resetVaultForgottenPassword;
+        window.saveFileVaultSecuritySettings = saveFileVaultSecuritySettings;
+        window.addFileToVault = addFileToVault;
+        window.downloadVaultFile = downloadVaultFile;
+        window.deleteVaultFile = deleteVaultFile;
         window.openTrackSlipModal = openTrackSlipModal;
         window.closeTrackSlipModal = closeTrackSlipModal;
         window.searchBookingStatusAndSlip = searchBookingStatusAndSlip;
-        window.loadExistingBookingToSlip = loadExistingBookingToSlip;
+        window.loadFoundSlipIntoView = loadFoundSlipIntoView;
         window.openLiveCalendarModal = openLiveCalendarModal;
         window.closeLiveCalendarModal = closeLiveCalendarModal;
-        window.selectDateFromCalendar = selectDateFromCalendar;
+        window.selectDateFromLiveCalendar = selectDateFromLiveCalendar;
         window.openFaqModal = openFaqModal;
         window.closeFaqModal = closeFaqModal;
         window.openPublicFormsModal = openPublicFormsModal;
         window.closePublicFormsModal = closePublicFormsModal;
+        window.exportBookingsToCSV = exportBookingsToCSV;
 
         window.addEventListener('DOMContentLoaded', () => {
             loadLocalCache();
+            renderPortal();
+            setPortalLanguage('bn');
+            selectDocCategory('name');
+            updateBookingDocPreview();
 
             const dateInput = document.getElementById('book-date');
             if (dateInput) {
                 const today = new Date();
                 const maxDate = new Date();
                 maxDate.setDate(today.getDate() + 16);
-
                 dateInput.min = getLocalYYYYMMDD(today);
                 dateInput.max = getLocalYYYYMMDD(maxDate);
             }
-
-            renderPortal();
-            setPortalLanguage('bn');
-            selectDocCategory('name');
-            updateBookingDocPreview();
             updateSlotAvailability();
+            /* প্রতি ৩০ সেকেন্ড পরপর লাইভ সময় যাচাই করে স্লট স্ট্যাটাস স্বয়ংক্রিয়ভাবে আপডেট হবে */
+            setInterval(() => {
+                updateSlotAvailability();
+            }, 30000);
             initCloudStorage();
         });
     </script>
