@@ -988,6 +988,8 @@
         let isAdminLoggedIn = false;
         let lastGeneratedSlip = null;
         let showAllBookingsMode = false;
+        let isApplyingRemoteCloudState = false;
+        let cloudSaveDebounceTimer = null;
 
         // ==================== ১০ GB ফাইল লকার (IndexedDB) ও ১৫ দিন অটো-ডিলিট ====================
         const MAX_VAULT_BYTES = 10 * 1024 * 1024 * 1024; // 10 GB
@@ -1140,10 +1142,88 @@
         function saveAppState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                if (!isApplyingRemoteCloudState && typeof window.syncPortalStateToCloud === 'function') {
+                    clearTimeout(cloudSaveDebounceTimer);
+                    cloudSaveDebounceTimer = setTimeout(() => {
+                        window.syncPortalStateToCloud(appState);
+                    }, 250);
+                }
             } catch (e) {
                 console.error('Storage error:', e);
             }
         }
+
+        function setCloudSyncStatus(status) {
+            const syncBadge = document.getElementById('cloud-sync-badge');
+            if (!syncBadge) return;
+            if (status === 'live') {
+                syncBadge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-950 border border-emerald-400';
+                syncBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span> Live Online Sync';
+            } else if (status === 'saving') {
+                syncBadge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-950 border border-sky-400';
+                syncBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-sky-600 animate-ping"></span> অনলাইনে সিঙ্ক হচ্ছে...';
+            } else {
+                syncBadge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-400';
+                syncBadge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-600"></span> Cloud Synced';
+            }
+        }
+
+        function applyRemoteCloudData(remoteDoc) {
+            if (!remoteDoc || typeof remoteDoc !== 'object') return;
+            isApplyingRemoteCloudState = true;
+            try {
+                const prevBookingsCount = (appState.bookings || []).length;
+                const merged = {
+                    ...appState,
+                    ...remoteDoc,
+                    settings: {
+                        ...appState.settings,
+                        ...(remoteDoc.settings || {})
+                    },
+                    docCategories: {
+                        ...appState.docCategories,
+                        ...(remoteDoc.docCategories || {})
+                    },
+                    bookings: Array.isArray(remoteDoc.bookings) ? remoteDoc.bookings : (appState.bookings || []),
+                    customBookingFields: Array.isArray(remoteDoc.customBookingFields) ? remoteDoc.customBookingFields : (appState.customBookingFields || []),
+                    holidays: Array.isArray(remoteDoc.holidays) ? remoteDoc.holidays : (appState.holidays || []),
+                    links: Array.isArray(remoteDoc.links) ? remoteDoc.links : (appState.links || []),
+                    vaultFiles: Array.isArray(remoteDoc.vaultFiles) ? remoteDoc.vaultFiles : (appState.vaultFiles || [])
+                };
+
+                appState = merged;
+                autoPurgeExpiredBookings();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+                applyPortalSettings();
+                renderLinksHub();
+                selectDocCategory(activeDocCategory || 'name');
+                renderStandardBookingFields();
+                renderCustomBookingFields();
+                populateAvailableDates();
+                updateVaultBadgeCount();
+                updateVaultStorageUI();
+                updateAdminTabCounters();
+
+                const adminModalVisible = !document.getElementById('modal-admin')?.classList.contains('hidden');
+                if (adminModalVisible && isAdminLoggedIn) {
+                    renderAdminBookingsTable();
+                    renderAdminAnalytics();
+                }
+
+                if (appState.bookings.length > prevBookingsCount) {
+                    showToast('নতুন বুকিং অনলাইনে আপডেট হয়েছে!');
+                }
+                setCloudSyncStatus('live');
+            } catch (err) {
+                console.error('Error applying remote cloud data:', err);
+            } finally {
+                isApplyingRemoteCloudState = false;
+            }
+        }
+
+        window.applyRemoteCloudData = applyRemoteCloudData;
+        window.setCloudSyncStatus = setCloudSyncStatus;
 
         // ==================== ২. ইনিশিয়ালাইজেশন ও UI রেন্ডার ====================
         window.addEventListener('DOMContentLoaded', () => {
@@ -1446,24 +1526,54 @@
             const list = [];
             const daysCount = Number(appState.settings.advanceDays) || 16;
             const dailyLimit = Number(appState.settings.dailyLimit) || 20;
-            const today = new Date();
+            const now = new Date();
+            const todayIso = now.toISOString().split('T')[0];
             let offset = 0;
 
             while (list.length < daysCount && offset < 90) {
-                const d = new Date(today);
-                d.setDate(today.getDate() + offset);
+                const d = new Date(now);
+                d.setDate(now.getDate() + offset);
                 offset++;
                 const dayOfWeek = d.getDay(); // 0 = Sunday, 6 = Saturday
                 if (dayOfWeek === 0 || dayOfWeek === 6) continue;
 
                 const iso = d.toISOString().split('T')[0];
                 if ((appState.holidays || []).some(h => h.date === iso)) continue;
-                const bookedCount = appState.bookings.filter(b => b.date === iso).length;
-                const remaining = Math.max(0, dailyLimit - bookedCount);
+
+                const bookedTimes = appState.bookings.filter(b => b.date === iso).map(b => b.time);
+                const bookedCount = bookedTimes.length;
+                // আজকের তারিখে যে স্লটগুলোর সময় পার হয়ে গেছে এবং যে স্লটগুলো বুক হয়ে গেছে সেগুলো বাদ দিয়ে খালি স্লট গণনা
+                const availableSlotsForDay = TIME_SLOTS.filter(slot => {
+                    if (bookedTimes.includes(slot)) return false;
+                    if (iso === todayIso && isTimeSlotExpiredToday(slot, now)) return false;
+                    return true;
+                });
+
+                const remaining = bookedCount >= dailyLimit ? 0 : Math.min(dailyLimit - bookedCount, availableSlotsForDay.length);
                 const formatted = d.toLocaleDateString('bn-IN', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' });
-                list.push({ iso, formatted, bookedCount, remaining, dailyLimit });
+                list.push({ iso, formatted, bookedCount, remaining, dailyLimit, isTodayExpired: (iso === todayIso && availableSlotsForDay.length === 0) });
             }
             return list;
+        }
+
+        function parseSlotEndMinutes(slotStr) {
+            // যেমন: "10:00 AM - 10:30 AM" এর শেষ সময় (10:30 AM) মিনিটে রূপান্তর
+            const parts = String(slotStr || '').split('-');
+            const endPart = (parts[1] || parts[0] || '').trim();
+            const match = endPart.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+            if (!match) return 24 * 60;
+            let hour = parseInt(match[1], 10);
+            const minute = parseInt(match[2], 10);
+            const ampm = match[3].toUpperCase();
+            if (ampm === 'PM' && hour !== 12) hour += 12;
+            if (ampm === 'AM' && hour === 12) hour = 0;
+            return hour * 60 + minute;
+        }
+
+        function isTimeSlotExpiredToday(slotStr, nowObj = new Date()) {
+            const currentMinutes = nowObj.getHours() * 60 + nowObj.getMinutes();
+            const slotEndMinutes = parseSlotEndMinutes(slotStr);
+            return currentMinutes >= slotEndMinutes;
         }
 
         function populateAvailableDates() {
@@ -1472,7 +1582,7 @@
             const dates = getUpcomingWorkingDates();
             select.innerHTML = dates.map(d => `
                 <option value="${d.iso}" ${d.remaining === 0 ? 'disabled' : ''}>
-                    ${d.formatted} — (${d.remaining > 0 ? `${d.remaining} টি স্লট খালি` : 'স্লট পূর্ণ / Full'})
+                    ${d.formatted} — (${d.remaining > 0 ? `${d.remaining} টি স্লট খালি` : (d.isTodayExpired ? 'আজকের সময় শেষ / Closed' : 'স্লট পূর্ণ / Full')})
                 </option>
             `).join('');
 
@@ -1494,25 +1604,31 @@
             if (!info) return;
             badge.textContent = info.remaining > 0
                 ? `খালি স্লট: ${info.remaining} / ${info.dailyLimit}`
-                : 'এই তারিখে সব স্লট পূর্ণ';
+                : (info.isTodayExpired ? 'আজকের সময় পার হয়ে গেছে' : 'এই তারিখে সব স্লট পূর্ণ');
             badge.className = info.remaining > 0
                 ? 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-950 border border-emerald-400'
                 : 'text-xs font-extrabold px-3 py-1 rounded-full bg-rose-100 text-rose-950 border border-rose-400';
 
             const bookedTimes = appState.bookings.filter(b => b.date === dateIso).map(b => b.time);
-            const maxPerSlot = Math.max(1, Math.ceil(info.dailyLimit / TIME_SLOTS.length));
+            const now = new Date();
+            const todayIso = now.toISOString().split('T')[0];
 
             grid.innerHTML = TIME_SLOTS.map(slot => {
-                const countInSlot = bookedTimes.filter(t => t === slot).length;
-                const isSlotFull = info.remaining === 0 || countInSlot >= maxPerSlot;
+                // ১. ওই তারিখ ও সময়ে আগে কেউ বুক করলে পুনরায় বুকিং বন্ধ
+                const isAlreadyBooked = bookedTimes.includes(slot);
+                // ২. আজকের তারিখে ওই স্লটের সময় পার হয়ে গেলে বুকিং বন্ধ
+                const isExpired = (dateIso === todayIso) && isTimeSlotExpiredToday(slot, now);
+                const isSlotDisabled = info.remaining === 0 || isAlreadyBooked || isExpired;
+                const statusTag = isAlreadyBooked ? ' (বুকড)' : (isExpired ? ' (সময় শেষ)' : '');
+
                 return `
-                    <button type="button" ${isSlotFull ? 'disabled' : ''} onclick="selectTimeSlot('${slot}', this)"
+                    <button type="button" ${isSlotDisabled ? 'disabled' : ''} onclick="selectTimeSlot('${slot}', this)"
                         class="time-slot-btn p-2.5 rounded-xl border text-xs font-bold transition text-center ${
-                            isSlotFull
-                                ? 'bg-slate-200 text-slate-400 border-slate-300 cursor-not-allowed line-through'
+                            isSlotDisabled
+                                ? 'bg-slate-200 text-slate-500 border-slate-300 cursor-not-allowed line-through'
                                 : 'bg-white hover:bg-teal-50 text-slate-950 border-slate-300 cursor-pointer'
                         }">
-                        ${slot}
+                        ${slot}${statusTag}
                     </button>
                 `;
             }).join('');
@@ -1539,11 +1655,46 @@
             }
 
             const dateIso = document.getElementById('book-date').value;
+            const now = new Date();
+            const todayIso = now.toISOString().split('T')[0];
+
+            // ১. তারিখ বা সময় পার হয়ে গেলে বুকিং আটকানো
+            if (dateIso < todayIso || (dateIso === todayIso && isTimeSlotExpiredToday(timeVal, now))) {
+                showToast('দুঃখিত, এই তারিখ বা নির্ধারিত সময় ইতিমধ্যেই পার হয়ে গেছে!');
+                populateAvailableDates();
+                return;
+            }
+
             const sameDayBookings = appState.bookings.filter(b => b.date === dateIso);
             const dailyLimit = Number(appState.settings.dailyLimit) || 20;
 
             if (sameDayBookings.length >= dailyLimit) {
                 showToast('দুঃখিত, এই তারিখের দৈনিক স্লট লিমিট পূর্ণ হয়ে গেছে। অন্য তারিখ বেছে নিন।');
+                return;
+            }
+
+            // ২. একই তারিখে এবং একই সময়ে পুনরায় অন্য কেউ যাতে বুকিং না করতে পারে
+            const isSlotTaken = sameDayBookings.some(b => b.time === timeVal);
+            if (isSlotTaken) {
+                showToast('দুঃখিত, এই তারিখ ও সময়টি ইতিমধ্যেই বুক হয়ে গেছে! অন্য সময় নির্বাচন করুন।');
+                updateTimeSlotsForDate(dateIso);
+                return;
+            }
+
+            const applicantName = document.getElementById('book-name').value.trim();
+            const guardianName = document.getElementById('book-guardian').value.trim();
+            const mobileNumber = document.getElementById('book-mobile').value.trim();
+
+            // ৩. একই নাম, একই মোবাইল নম্বর এবং একই বাবার/অভিভাবকের নাম থাকলে ওই ব্যক্তি একদিনে একবারের বেশি বুকিং করতে পারবেন না
+            const normalizeStr = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
+            const isDuplicatePersonSameDay = sameDayBookings.some(b =>
+                normalizeStr(b.name) === normalizeStr(applicantName) &&
+                normalizeStr(b.mobile) === normalizeStr(mobileNumber) &&
+                normalizeStr(b.guardian) === normalizeStr(guardianName)
+            );
+
+            if (isDuplicatePersonSameDay) {
+                showToast('একই নাম, মোবাইল নম্বর ও পিতার/অভিভাবকের নামে একদিনে একবারের বেশি বুকিং করা যাবে না!');
                 return;
             }
 
@@ -1562,9 +1713,9 @@
             const newBooking = {
                 id: bookingId,
                 token: `#${serialNo}`,
-                name: document.getElementById('book-name').value.trim(),
-                guardian: document.getElementById('book-guardian').value.trim(),
-                mobile: document.getElementById('book-mobile').value.trim(),
+                name: applicantName,
+                guardian: guardianName,
+                mobile: mobileNumber,
                 aadhaar: document.getElementById('book-aadhaar').value.trim() || 'প্রযোজ্য নয় / দেওয়া হয়নি',
                 service: document.getElementById('book-service').value,
                 village: document.getElementById('book-village').value.trim(),
@@ -2299,5 +2450,73 @@
                 .replace(/'/g, '&#39;');
         }
     </script>
+
+    <!-- রিয়েল-টাইম অনলাইন ক্লাউড সিঙ্ক (মোবাইল, ল্যাপটপ ও সব ডিভাইসে একসাথে আপডেট) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'amarpur-aadhaar-cdpo-portal';
+        const hasFirebaseConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
+
+        if (hasFirebaseConfig) {
+            try {
+                const firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                const portalDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'amarpur_portal_state', 'main_portal');
+
+                window.syncPortalStateToCloud = async function(stateToSave) {
+                    if (!auth.currentUser) return;
+                    try {
+                        window.setCloudSyncStatus?.('saving');
+                        const safePayload = JSON.parse(JSON.stringify(stateToSave));
+                        await setDoc(portalDocRef, {
+                            ...safePayload,
+                            updatedAt: Date.now()
+                        }, { merge: true });
+                        window.setCloudSyncStatus?.('live');
+                    } catch (err) {
+                        console.error('Cloud sync write error:', err);
+                        window.setCloudSyncStatus?.('local');
+                    }
+                };
+
+                const initialSnap = await getDoc(portalDocRef);
+                if (initialSnap.exists()) {
+                    window.applyRemoteCloudData?.(initialSnap.data());
+                } else if (auth.currentUser) {
+                    await window.syncPortalStateToCloud(appState);
+                }
+
+                onSnapshot(
+                    portalDocRef,
+                    (snapshot) => {
+                        if (snapshot.exists()) {
+                            window.applyRemoteCloudData?.(snapshot.data());
+                        }
+                    },
+                    (error) => {
+                        console.error('Live snapshot error:', error);
+                        window.setCloudSyncStatus?.('local');
+                    }
+                );
+            } catch (err) {
+                console.error('Firebase initialization failed:', err);
+                window.setCloudSyncStatus?.('local');
+            }
+        } else {
+            window.setCloudSyncStatus?.('local');
+        }
+    </script>
 </body>
-</html>
+</html></selection-tag>
