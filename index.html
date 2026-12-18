@@ -824,17 +824,20 @@
                         <table class="w-full text-left border-collapse text-xs sm:text-sm">
                             <thead>
                                 <tr class="bg-slate-200 text-slate-950 border-b border-slate-300 font-bold whitespace-nowrap">
-                                    <th class="p-3">টোকেন নম্বর</th>
+                                    <th class="p-3">সিরিয়াল নম্বর</th>
                                     <th class="p-3">নাম</th>
+                                    <th class="p-3">সময়</th>
+                                    <th class="p-3">স্ট্যাটাস</th>
+                                    <th class="p-3" data-html2canvas-ignore="true">সম্পন্ন / অ্যাকশন</th>
+                                    <th class="p-3">টোকেন নম্বর</th>
                                     <th class="p-3">পিতা/স্বামী/মাতার নাম</th>
                                     <th class="p-3">আধার নম্বর</th>
                                     <th class="p-3">মোবাইল নম্বর</th>
                                     <th class="p-3">ঠিকানা</th>
                                     <th class="p-3">অতিরিক্ত তথ্য</th>
                                     <th class="p-3">সেবা ও চার্জ</th>
-                                    <th class="p-3">তারিখ ও স্লট</th>
-                                    <th class="p-3">স্ট্যাটাস</th>
-                                    <th class="p-3 text-right" data-html2canvas-ignore="true">অ্যাকশন</th>
+                                    <th class="p-3">তারিখ</th>
+                                    <th class="p-3 text-right" data-html2canvas-ignore="true">মুছুন</th>
                                 </tr>
                             </thead>
                             <tbody id="admin-booking-spreadsheet-body"></tbody>
@@ -2998,29 +3001,34 @@
             });
 
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="11" class="text-center text-sm text-slate-800 py-8 font-bold">${currentBookingFilterMode === 'today' ? 'আজকের তারিখে (' + todayStr + ') এখনও কোনো বুকিং নেই।' : 'নির্বাচিত তারিখ বা অনুসন্ধানে কোনো বুকিং পাওয়া যায়নি।'}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="14" class="text-center text-sm text-slate-800 py-8 font-bold">${currentBookingFilterMode === 'today' ? 'আজকের তারিখে (' + todayStr + ') এখনও কোনো বুকিং নেই।' : 'নির্বাচিত তারিখ বা অনুসন্ধানে কোনো বুকিং পাওয়া যায়নি।'}</td></tr>`;
                 return;
             }
 
-            tbody.innerHTML = filtered.map((b) => {
+            tbody.innerHTML = filtered.map((b, index) => {
                 const isDone = (b.status || '').includes("সম্পন্ন");
+                const serialNoBn = toBengaliNumber(index + 1);
                 const customHtml = Array.isArray(b.customFields) && b.customFields.length > 0 ? b.customFields.map(cf => `<div><span class="text-slate-700">${escapeHTML(cf.label)}:</span> <strong>${escapeHTML(cf.value)}</strong></div>`).join('') : `<span class="text-slate-400">—</span>`;
                 const rawAadhaar = sanitizeDigitsOnly(b.aadhaarNumber || b.idFull12 || "", 12);
                 const formattedAadhaar = rawAadhaar ? formatConfiguredAadhaarDisplay(rawAadhaar, b.aadhaarDigits || 12) : (b.idLast4 ? `XXXX-XXXX-${b.idLast4}` : '—');
                 return `
                     <tr class="border-b border-slate-200 hover:bg-slate-50 transition ${isDone ? 'bg-emerald-50/50' : ''}">
-                        <td class="p-3 font-extrabold text-teal-950 whitespace-nowrap">#${escapeHTML(b.token)}</td>
+                        <td class="p-3 font-extrabold text-slate-950 whitespace-nowrap">${escapeHTML(serialNoBn)}</td>
                         <td class="p-3 font-bold text-slate-950 whitespace-nowrap">${escapeHTML(b.name || '—')}</td>
+                        <td class="p-3 font-bold text-teal-950 whitespace-nowrap">${escapeHTML(b.slot || '—')}</td>
+                        <td class="p-3 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full font-bold text-xs ${isDone ? 'bg-emerald-100 text-emerald-950 border border-emerald-400' : 'bg-amber-100 text-amber-950 border border-amber-400'}">${escapeHTML(b.status)}</span></td>
+                        <td class="p-3 whitespace-nowrap" data-html2canvas-ignore="true">
+                            <button type="button" onclick="toggleBookingStatusByToken('${escapeHTML(b.token)}')" class="bg-teal-900 hover:bg-teal-950 text-white px-3 py-1.5 rounded-lg font-bold text-xs cursor-pointer">${isDone ? 'অপেক্ষমান করুন' : 'সম্পন্ন'}</button>
+                        </td>
+                        <td class="p-3 font-extrabold text-teal-950 whitespace-nowrap">#${escapeHTML(b.token)}</td>
                         <td class="p-3 text-slate-900 font-semibold whitespace-nowrap">${escapeHTML(b.parentGuardianName || '—')}</td>
                         <td class="p-3 font-bold text-slate-950 whitespace-nowrap">${escapeHTML(formattedAadhaar)}</td>
                         <td class="p-3 text-slate-950 font-semibold whitespace-nowrap">${escapeHTML(b.phone || '—')}</td>
                         <td class="p-3 text-slate-900 font-semibold max-w-[180px] truncate">${escapeHTML(b.address || '—')}</td>
                         <td class="p-3 text-slate-900 text-xs max-w-[190px]">${customHtml}</td>
                         <td class="p-3 text-slate-950 max-w-[200px]"><div class="font-bold truncate">${escapeHTML(b.service)}</div><div class="text-xs font-extrabold text-emerald-950">${escapeHTML(b.fee || '')}</div></td>
-                        <td class="p-3 text-slate-950 font-semibold whitespace-nowrap">${escapeHTML(b.date)}<br><span class="text-xs text-slate-800">${escapeHTML(b.slot)}</span></td>
-                        <td class="p-3 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full font-bold text-xs ${isDone ? 'bg-emerald-100 text-emerald-950 border border-emerald-400' : 'bg-amber-100 text-amber-950 border border-amber-400'}">${escapeHTML(b.status)}</span></td>
-                        <td class="p-3 text-right whitespace-nowrap space-x-1" data-html2canvas-ignore="true">
-                            <button type="button" onclick="toggleBookingStatusByToken('${escapeHTML(b.token)}')" class="bg-teal-900 hover:bg-teal-950 text-white px-2.5 py-1.5 rounded-lg font-bold text-xs cursor-pointer">${isDone ? 'অপেক্ষমান করুন' : 'সম্পন্ন করুন'}</button>
+                        <td class="p-3 text-slate-950 font-semibold whitespace-nowrap">${escapeHTML(b.date)}</td>
+                        <td class="p-3 text-right whitespace-nowrap" data-html2canvas-ignore="true">
                             <button type="button" onclick="deleteBookingRecordByToken('${escapeHTML(b.token)}')" class="bg-rose-100 hover:bg-rose-200 text-rose-950 border border-rose-300 px-2.5 py-1.5 rounded-lg font-bold text-xs cursor-pointer">মুছুন</button>
                         </td>
                     </tr>
