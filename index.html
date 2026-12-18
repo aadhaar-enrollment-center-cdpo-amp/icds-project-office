@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -99,6 +100,10 @@
                     <div id="three-dot-menu" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-300 py-2 z-50 text-sm">
                         <button type="button" onclick="switchView('front'); closeThreeDotMenu()" class="w-full text-left px-4 py-3 hover:bg-slate-100 flex items-center gap-3 text-slate-950 font-bold cursor-pointer">
                             <i class="fas fa-home text-teal-800 w-4"></i> <span id="menu-home-text">হোম পেজ</span>
+                        </button>
+                        <button type="button" onclick="switchView('booking'); closeThreeDotMenu()" class="w-full text-left px-4 py-3 hover:bg-slate-100 flex items-center gap-3 text-slate-950 font-bold cursor-pointer">
+                            <i class="fas fa-calendar-check text-teal-800 w-4"></i> <span id="menu-book-text">অ্যাপয়েন্টমেন্ট বুক করুন</span>
+                        </button>
                         <!-- নতুন আলাদা রিসেন্ট ডিটেইলস (শুধুমাত্র আজকের) -->
                         <button type="button" onclick="openRecentDetailsModal(); closeThreeDotMenu()" class="w-full text-left px-4 py-3 hover:bg-cyan-50 flex items-center gap-3 text-cyan-950 font-bold cursor-pointer border-y border-cyan-100 bg-cyan-50/40">
                             <i class="fas fa-clock-rotate-left text-cyan-800 w-4"></i> <span>আজকের ড্যাশবোর্ড (শুধু আজকের ডাটা)</span>
@@ -1312,7 +1317,7 @@
             measurementId: "G-731GGW6DJ4"
         };
 
-        const TEN_GB_BYTES = 10 * 1024 * 1024 * 1024; // ১০ জিবি = 10,737,418,240 বাইট
+        const TEN_GB_BYTES = 10 * 1024 * 1024 * 1024;
         const LOCAL_CFG_KEY = 'cdpo_amarpur_portal_v26';
         const LOCAL_BOOKINGS_KEY = 'cdpo_amarpur_bookings_v26';
         const LOCAL_VAULT_KEY = 'cdpo_amarpur_file_vault_v26';
@@ -1322,7 +1327,7 @@
         const IDB_NAME = 'cdpo_amarpur_10gb_vault_db';
         const IDB_STORE = 'locked_files_store';
         function openVaultIDB() {
-            return new Promise((resolve, reject) => {
+            return new Promise((resolve) => {
                 if (!window.indexedDB) { resolve(null); return; }
                 const req = indexedDB.open(IDB_NAME, 1);
                 req.onupgradeneeded = (e) => {
@@ -1650,7 +1655,6 @@
             const statusSumEl = document.getElementById('recent-selected-status-summary');
             if (!tbodyEl) return;
 
-            // শুধুমাত্র আজকের তারিখের ডাটা (পুরনো বা অন্য কোনো তারিখের ডাটা দেখাবে না)
             const todayOnly = bookingRecords.filter(b => b && b.date === todayStr);
             const doneCount = todayOnly.filter(b => (b.status || '').includes("সম্পন্ন")).length;
             const pendingCount = todayOnly.length - doneCount;
@@ -1711,7 +1715,6 @@
                 if ((b.status || '').includes("সম্পন্ন")) dateStats[b.date].done += 1;
             });
 
-            // সর্বশেষ তারিখ উপরে দেখাবে
             const sortedDates = Object.keys(dateStats).sort((a, b) => b.localeCompare(a));
             if (sortedDates.length === 0) {
                 sidebarEl.innerHTML = `<p class="text-xs text-slate-600 font-semibold p-2">কোনো হিস্ট্রি ডাটা পাওয়া যায়নি।</p>`;
@@ -1822,7 +1825,7 @@
         let bookingRecords = [];
         let fileVaultState = JSON.parse(JSON.stringify(defaultFileVaultState));
         let isVaultUnlocked = false, requestedAdminTab = 'bookings', isAdminAuthenticated = false;
-        let currentNoticeIndex = 0, noticeSlideTimer = null, lastSlipText = "", lastGeneratedToken = "AMP-101";
+        let currentNoticeIndex = 0, noticeSlideTimer = null, lastGeneratedToken = "AMP-101";
 
         function getEffectiveDailyLimit() { const p = parseInt(portalConfig.dailySlotLimit, 10); return (!Number.isFinite(p) || p < 1) ? 20 : Math.min(p, 200); }
         function getConfiguredAadhaarDigits() { const p = parseInt(portalConfig.aadhaarDigitLength, 10); return (!Number.isFinite(p) || p < 4 || p > 12) ? 12 : p; }
@@ -1857,7 +1860,6 @@
             const serviceVal = document.getElementById('book-service')?.value || "";
             const isChild = isChildEnrollmentService(serviceVal);
             const digits = getConfiguredAadhaarDigits();
-            const digitsBn = toBengaliNumber(digits);
             const updateWrap = document.getElementById('update-aadhaar-field-wrap');
             const updateInput = document.getElementById('book-aadhaar-12');
             const childWrap = document.getElementById('child-parent-aadhaar-wrap');
@@ -1968,7 +1970,6 @@
         }
         function saveVaultCache() {
             try {
-                // localStorage সীমা বাঁচাতে বড় dataUrl বাদ দিয়ে মেটাডাটা রাখা হয় (আসল বড় ফাইল IndexedDB তে থাকে)
                 const compactState = { ...fileVaultState, lockedFiles: (fileVaultState.lockedFiles || []).map(f => ({ ...f, dataUrl: f.dataUrl && f.dataUrl.length < 150000 ? f.dataUrl : '' })) };
                 localStorage.setItem(LOCAL_VAULT_KEY, JSON.stringify(compactState));
             } catch (e) {}
@@ -2128,18 +2129,12 @@
 
                 unsubConfig = onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'portalConfig'), (snap) => {
                     if (snap.exists()) { portalConfig = { ...defaultPortalConfig, ...snap.data() }; saveLocalCache(); renderPortal(); updateSlotAvailability(); }
-                }, (err) => {
-                    console.error("Config sync error:", err);
-                    updateCloudBadge('offline');
-                });
+                }, () => updateCloudBadge('offline'));
                 unsubVault = onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'privateFileVault'), (snap) => {
                     if (snap.exists()) { fileVaultState = { ...defaultFileVaultState, ...snap.data() }; saveVaultCache(); if (isVaultUnlocked) renderVaultFilesList(); }
-                }, (err) => {
-                    console.error("Vault sync error:", err);
-                });
+                }, () => {});
                 unsubBookings = onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'bookings'), (snapshot) => {
                     const merged = new Map();
-                    // ক্লাউডের ডাটার সাথে লোকাল পেন্ডিং ডাটা মার্জ করা হচ্ছে যাতে কোনো বুকিং হারিয়ে না যায়
                     snapshot.forEach(d => { const data = d.data(); if (data?.token && !deletedBookingTokensSet.has(data.token)) merged.set(data.token, data); });
                     pendingBookingsMap.forEach((data, token) => { if (!deletedBookingTokensSet.has(token) && !merged.has(token)) merged.set(token, data); });
                     bookingRecords = cleanOldBookings(Array.from(merged.values())).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
@@ -2147,13 +2142,10 @@
                     if (isAdminAuthenticated) { renderBookingList(); renderAdminAnalyticsSummary(); }
                     if (!document.getElementById('recent-details-modal')?.classList.contains('hidden')) renderRecentDetailsModal();
                     if (!document.getElementById('datewise-history-modal')?.classList.contains('hidden')) renderDateWiseHistoryModal();
-                }, (err) => {
-                    console.error("Bookings real-time sync error:", err);
+                }, () => {
                     updateCloudBadge('offline');
-                    showToast("⚠️ ক্লাউড সিঙ্ক এরর: Firebase Rules বা ইন্টারনেট চেক করুন।");
                 });
             } catch (e) {
-                console.error("Cloud init error:", e);
                 updateCloudBadge('offline');
             }
         }
@@ -2165,9 +2157,7 @@
                     await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'portalConfig'), portalConfig, { merge: true });
                     updateCloudBadge('connected');
                 } catch (e) {
-                    console.error("Config save error:", e);
                     updateCloudBadge('offline');
-                    showToast("⚠️ সেটিংস ক্লাউডে সেভ হয়নি! Firebase Rules চেক করুন।");
                 }
             }
         }
@@ -2181,9 +2171,7 @@
                     pendingBookingsMap.delete(obj.token);
                     updateCloudBadge('connected');
                 } catch (e) {
-                    console.error("Booking save error:", e);
                     updateCloudBadge('offline');
-                    showToast("⚠️ বুকিং ক্লাউডে সেভ হয়নি! (লোকালি সেভ আছে)");
                 }
             }
         }
@@ -2348,14 +2336,32 @@
             portalConfig.pin = document.getElementById('forgot-new-pin').value.trim(); await persistConfig(); backToAdminLogin(); showToast("✅ পাসওয়ার্ড সেট হয়েছে!");
         }
         function switchAdminTab(tab) {
-            ['bookings', 'analytics', 'fields', 'info', 'docs', 'holidays', 'links', 'security'].forEach(t => document.getElementById(`admin-tab-${t}`)?.classList.toggle('hidden', t !== tab));
+            ['bookings', 'analytics', 'fields', 'info', 'docs', 'holidays', 'links', 'security'].forEach(t => {
+                document.getElementById(`admin-tab-${t}`)?.classList.toggle('hidden', t !== tab);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (btn) {
+                    btn.className = (t === tab)
+                        ? "flex-1 min-w-[90px] py-2.5 px-2.5 rounded-xl text-xs font-bold bg-white text-teal-950 border border-slate-300 shadow-2xs transition cursor-pointer"
+                        : "flex-1 min-w-[90px] py-2.5 px-2.5 rounded-xl text-xs font-bold text-slate-900 hover:bg-white/70 transition cursor-pointer";
+                }
+            });
             if (tab === 'bookings') renderBookingList();
             if (tab === 'analytics') renderAdminAnalyticsSummary();
+            if (tab === 'fields') { renderAdminCustomFieldsManager(); renderAdminStandardFieldsManager(); }
+            if (tab === 'info') {
+                document.getElementById('edit-office-name').value = portalConfig.officeName;
+                document.getElementById('edit-daily-slot-limit').value = getEffectiveDailyLimit();
+                document.getElementById('edit-aadhaar-digit-length').value = getConfiguredAadhaarDigits();
+                document.getElementById('edit-mobile-digit-length').value = getConfiguredMobileDigits();
+                document.getElementById('edit-office-address').value = portalConfig.officeAddress;
+                document.getElementById('edit-office-phone').value = portalConfig.phone;
+                document.getElementById('edit-marquee-text').value = portalConfig.marqueeText;
+            }
+            if (tab === 'docs') loadDocCategoryIntoAdminEditor();
         }
         function clearDateFilter() { document.getElementById('admin-filter-date').value = ""; renderBookingList(); }
         function filterBySpecificDate(d) { document.getElementById('admin-filter-date').value = d; renderBookingList(); }
 
-        /* বুকিং তালিকায় নতুন ক্রম: ১. ব্যক্তির নাম -> ২. সময় -> ৩. আপডেট সম্পন্ন হয়েছে বা হয়নি */
         function renderBookingList() {
             const tbody = document.getElementById('admin-booking-spreadsheet-body');
             const filterDate = document.getElementById('admin-filter-date')?.value || '';
@@ -2455,19 +2461,63 @@
             await persistConfig(); renderPortal(); showToast("✅ লিংক যোগ হয়েছে!");
         }
         async function addNewCustomPortalOption() { showToast("✅ অপশন সেভ হয়েছে!"); }
-        async function saveSecuritySettings() { await persistConfig(); showToast("✅ সিকিউরিটি সেটিংস সেভ হয়েছে!"); }
-        function exportAllDataBackup() { showToast("✅ ব্যাকআপ ডাউনলোড হয়েছে!"); }
+        async function saveSecuritySettings() {
+            const np = document.getElementById('set-new-pin')?.value.trim();
+            if (np && np.length >= 4) portalConfig.pin = np;
+            const nq = document.getElementById('edit-sec-question')?.value.trim();
+            if (nq) portalConfig.securityQuestion = nq;
+            const na = document.getElementById('edit-sec-answer')?.value.trim();
+            if (na) portalConfig.securityAnswer = na;
+            await persistConfig(); showToast("✅ সিকিউরিটি সেটিংস সেভ হয়েছে!");
+        }
+        function exportAllDataBackup() {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([JSON.stringify({ portalConfig, bookingRecords }, null, 2)], { type: 'application/json' }));
+            a.download = `cdpo-backup-${getLocalYYYYMMDD()}.json`;
+            a.click();
+            showToast("✅ ব্যাকআপ ডাউনলোড হয়েছে!");
+        }
         function importAllDataBackup() {}
         function downloadChecklistPDF() { window.print(); }
-        function exportBookingsToCSV() { showToast("✅ CSV এক্সপোর্ট হয়েছে!"); }
+        function exportBookingsToCSV() {
+            if (bookingRecords.length === 0) return showToast("⚠️ কোনো ডাটা নেই।");
+            const csv = "\uFEFFToken,Name,Phone,Service,Date,Slot,Status\n" + bookingRecords.map(b => `${b.token},${b.name},${b.phone},${b.service},${b.date},${b.slot},${b.status}`).join('\n');
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `bookings-${getLocalYYYYMMDD()}.csv`; a.click();
+            showToast("✅ CSV এক্সপোর্ট হয়েছে!");
+        }
         function openTrackSlipModal() { document.getElementById('track-slip-modal').classList.remove('hidden'); }
         function closeTrackSlipModal() { document.getElementById('track-slip-modal').classList.add('hidden'); }
-        function searchBookingStatusAndSlip() {}
-        function openLiveCalendarModal() { document.getElementById('live-calendar-modal').classList.remove('hidden'); }
+        function searchBookingStatusAndSlip() {
+            const q = document.getElementById('track-query-input').value.trim().toLowerCase().replace(/^#/, '');
+            const matches = bookingRecords.filter(b => b.token.toLowerCase() === q || b.phone === q || b.aadhaarNumber === q);
+            document.getElementById('track-results-container').innerHTML = matches.length === 0 ? `<p class="text-xs text-rose-500 font-bold">কোনো বুকিং পাওয়া যায়নি।</p>` :
+                matches.map(b => `<div class="p-3 rounded-xl bg-teal-50 border border-teal-300 text-xs font-bold">#${escapeHTML(b.token)} - ${escapeHTML(b.name)} (${escapeHTML(b.date)} • ${escapeHTML(b.status)})</div>`).join('');
+        }
+        function openLiveCalendarModal() {
+            document.getElementById('live-calendar-modal').classList.remove('hidden');
+            const grid = document.getElementById('live-calendar-grid');
+            const arr = [];
+            for (let i = 0; i < 16; i++) {
+                const d = new Date(); d.setDate(d.getDate() + i);
+                const ds = getLocalYYYYMMDD(d);
+                const closed = d.getDay() === 0 || d.getDay() === 6;
+                arr.push(`<div class="p-3 rounded-xl border ${closed ? 'bg-rose-50 border-rose-300' : 'bg-emerald-50 border-emerald-300'} flex justify-between text-xs font-bold"><span>📅 ${ds}</span><span>${closed ? 'বন্ধ' : 'খোলা'}</span></div>`);
+            }
+            grid.innerHTML = arr.join('');
+        }
         function closeLiveCalendarModal() { document.getElementById('live-calendar-modal').classList.add('hidden'); }
-        function openFaqModal() { document.getElementById('faq-modal').classList.remove('hidden'); }
+        function openFaqModal() {
+            document.getElementById('faq-modal').classList.remove('hidden');
+            document.getElementById('faq-list-container').innerHTML = [
+                { q: "অফিস কখন খোলা থাকে?", a: "সোম থেকে শুক্রবার সকাল ১০:৩০ - বিকাল ০৪:৩০।" },
+                { q: "যোগাযোগ কীভাবে করব?", a: "শুধুমাত্র হোয়াটসঅ্যাপে মেসেজ করুন (7628852177)।" }
+            ].map(f => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><h4 class="font-bold text-sm">${f.q}</h4><p class="text-xs text-slate-600 mt-1">${f.a}</p></div>`).join('');
+        }
         function closeFaqModal() { document.getElementById('faq-modal').classList.add('hidden'); }
-        function openPublicFormsModal() { document.getElementById('public-forms-modal').classList.remove('hidden'); }
+        function openPublicFormsModal() {
+            document.getElementById('public-forms-modal').classList.remove('hidden');
+            document.getElementById('public-forms-list').innerHTML = `<a href="https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between p-4 rounded-2xl border border-sky-300 bg-sky-50 font-bold text-sm"><span><i class="fas fa-file-pdf text-rose-600 mr-2"></i> UIDAI ডকুমেন্ট তালিকা (PDF)</span><i class="fas fa-download"></i></a>`;
+        }
         function closePublicFormsModal() { document.getElementById('public-forms-modal').classList.add('hidden'); }
 
         Object.assign(window, {
