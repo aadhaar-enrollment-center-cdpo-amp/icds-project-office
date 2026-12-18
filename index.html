@@ -174,15 +174,24 @@
                         <p id="hero-office-address" class="text-sm sm:text-base text-slate-100 font-semibold">
                             অমরপুর, গোমতী জেলা, ত্রিপুরা (Amarpur, Gomati District, Tripura)
                         </p>
+                        <p id="hero-welcome-desc" class="text-xs sm:text-sm text-emerald-50/95 leading-relaxed font-medium">
+                            নাগরিকদের সুবিধার্থে অ্যাপয়েন্টমেন্ট স্লট বুকিং, প্রয়োজনীয় ডকুমেন্ট ও নির্ধারিত চার্জের তালিকা, লাইভ স্লট ক্যালেন্ডার এবং অফিসিয়াল ডকুমেন্ট গাইডলাইন একসাথে সহজভাবে উপস্থাপন করা হয়েছে। নির্ধারিত সময়ে মূল কাগজপত্র ও পিডিএফ বুকিং স্লিপসহ কেন্দ্রে উপস্থিত থাকার জন্য বিশেষভাবে অনুরোধ করা হচ্ছে। এছাড়াও যেসব আবেদনকারীর হাতে তাৎক্ষণিকভাবে ডকুমেন্ট তালিকার কোনো নির্দিষ্ট কাগজপত্র নেই, তারা যে তথ্যটি আপডেট করবেন (যেমন: নাম, জন্ম তারিখ, জেন্ডার বা ঠিকানা) সেই অপশন নির্বাচন করে স্লট বুকিং করে নিতে পারেন এবং পরবর্তী সময়ে অফিসে এসে নির্ধারিত সরকারি নির্দেশিকা অনুযায়ী বৈধ ডকুমেন্ট উপস্থাপন করে আপডেট সম্পন্ন করতে পারবেন। প্রতিটি আবেদনকারীকে নির্ধারিত সময়ের অন্তত ১০–১৫ মিনিট আগে কেন্দ্রে পৌঁছানোর পরামর্শ দেওয়া হচ্ছে যাতে সারিবদ্ধভাবে নির্বিঘ্নে কাজ সম্পন্ন করা যায়।
+                        </p>
 
-                        <!-- স্লাইডশো নোটিশ বক্স -->
-                        <div class="bg-[#fffbeb] border-2 border-amber-400 rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-slate-950 space-y-2.5 shadow-xs">
-                            <div class="flex items-center justify-between gap-2">
-                                <p class="font-bold text-amber-950 flex items-center gap-1.5"><i class="fas fa-bullhorn text-amber-800"></i> <span id="hero-notice-heading">জরুরি বিজ্ঞপ্তি স্লাইডশো:</span></p>
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs font-extrabold bg-amber-200 text-amber-950 px-2.5 py-0.5 rounded-md border border-amber-400"><span id="notice-current-idx">1</span> / <span id="notice-total-count">3</span></span>
-                                    <button type="button" onclick="prevNoticeSlide()" class="w-8 h-8 rounded-lg bg-amber-900 hover:bg-amber-950 flex items-center justify-center text-white cursor-pointer" aria-label="Previous notice"><i class="fas fa-chevron-left text-xs"></i></button>
-                                    <button type="button" onclick="nextNoticeSlide()" class="w-8 h-8 rounded-lg bg-amber-900 hover:bg-amber-950 flex items-center justify-center text-white cursor-pointer" aria-label="Next notice"><i class="fas fa-chevron-right text-xs"></i></button>
+                        <!-- জরুরি বিজ্ঞপ্তি স্লাইডশো -->
+                        <div class="bg-[#fffbeb] text-slate-950 rounded-2xl p-4 sm:p-5 border-2 border-amber-400 space-y-2.5 shadow-sm">
+                            <div class="flex items-center justify-between gap-2 border-b border-amber-300 pb-2">
+                                <span id="hero-notice-heading" class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-950 flex items-center gap-1.5">
+                                    <i class="fas fa-bullhorn text-amber-800"></i> জরুরি বিজ্ঞপ্তি স্লাইডশো:
+                                </span>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-bold text-slate-800 mr-1"><span id="notice-current-idx">1</span>/<span id="notice-total-count">3</span></span>
+                                    <button type="button" onclick="prevNoticeSlide()" class="w-8 h-8 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-400 text-slate-950 flex items-center justify-center text-xs cursor-pointer" aria-label="Previous notice">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                    <button type="button" onclick="nextNoticeSlide()" class="w-8 h-8 rounded-lg bg-amber-100 hover:bg-amber-200 border border-amber-400 text-slate-950 flex items-center justify-center text-xs cursor-pointer" aria-label="Next notice">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
                                 </div>
                             </div>
                             <p id="notice-slide-text" class="leading-relaxed min-h-[44px] font-bold text-slate-950">• এই ডকুমেন্ট লিস্টে যদি আপনাদের কোনো ডকুমেন্ট না থাকে, আপনি যেটা আপডেট করবেন নাম বা ঠিকানা date of birth ওই অপশনে ক্লিক করে বুকিং করে নিতে পারেন এবং পরবর্তী সময়ে অফিসে এসে গাইডলাইন অনুসারে অন্য বৈধ ডকুমেন্ট দিয়ে আপডেট করতে পারবেন।</p>
@@ -212,7 +221,7 @@
                 <div class="flex items-center justify-between border-b border-slate-200 pb-4 gap-3 flex-wrap">
                     <div>
                         <h3 id="links-hub-title" class="text-lg sm:text-xl font-bold text-slate-950">গুরুত্বপূর্ণ লিংক ও অনলাইন সেবাসমূহ</h3>
-                        <p id="links-hub-sub" class="text-xs sm:text-sm text-slate-800 font-semibold mt-0.5">প্রয়োজনীয় পোর্টাল, লোকেশন ও ফর্ম লিংকগুলো নিচে দেওয়া হলো</p>
+                        <p id="links-hub-sub" class="text-xs sm:text-sm text-slate-800 font-semibold mt-0.5">প্রয়োজনীয় পোর্টাল, লোকেশন ও ফর্ম লিংকগুলো নিচে দেওয়া হলো — কাজের আগে অফিস লোকেশন ও অফিসিয়াল নথি নির্দেশিকা যাচাই করে নিন</p>
                     </div>
                     <button type="button" onclick="openAdminModal('info')" class="text-xs sm:text-sm font-bold text-teal-950 bg-teal-100 hover:bg-teal-200 px-4 py-2.5 rounded-xl border border-teal-400 transition cursor-pointer flex items-center gap-1.5">
                         <i class="fas fa-gear"></i> <span id="links-settings-btn-text">সেটিং (Settings)</span>
@@ -234,6 +243,7 @@
                         <div>
                             <span class="text-xs font-extrabold uppercase tracking-wider text-teal-950 bg-teal-100 px-3 py-0.5 rounded-full border border-teal-400">Document & Fee Guidelines</span>
                             <h3 id="doc-finder-heading" class="text-lg sm:text-2xl font-bold text-slate-950 mt-1.5 leading-snug">আপনি কী আপডেট করতে চান? নিচে ক্লিক করে ডকুমেন্ট ও চার্জ দেখুন</h3>
+                            <p class="text-xs sm:text-sm text-slate-700 font-semibold mt-1">নিচের যেকোনো সেবার বাটনে ক্লিক করলে প্রয়োজনীয় বৈধ নথির তালিকা, নির্ধারিত সরকারি চার্জ এবং বিশেষ নির্দেশনা নিচে প্রদর্শিত হবে।</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap shrink-0">
@@ -325,7 +335,7 @@
                             </button>
                         </div>
                     </div>
-                    <p id="booking-intro-text" class="text-xs sm:text-sm text-slate-800 font-semibold">বুকিং করার সাথে সাথেই আপনার তথ্য অটোমেটিক ক্লাউড স্টোরেজে সংরক্ষিত হবে এবং অফিসিয়াল পিডিএফ স্লিপ জেনারেট হবে।</p>
+                    <p id="booking-intro-text" class="text-xs sm:text-sm text-slate-800 font-semibold">বুকিং করার সাথে সাথেই আপনার তথ্য অটোমেটিক ক্লাউড স্টোরেজে সংরক্ষিত হবে এবং অফিসিয়াল পিডিএফ স্লিপ জেনারেট হবে। অনলাইন স্লট বুকিং সম্পূর্ণ বিনামূল্যে; নির্ধারিত সময়ে মূল নথি ও স্লিপসহ উপস্থিত থাকবেন।</p>
                     <div id="booking-extra-info-box" class="hidden bg-teal-50 border border-teal-400 rounded-2xl p-4 text-xs sm:text-sm text-slate-950 whitespace-pre-line leading-relaxed font-semibold"></div>
                 </div>
 
@@ -368,7 +378,7 @@
 
                         <div id="child-parent-aadhaar-wrap" class="hidden bg-rose-50 border border-rose-300 rounded-2xl p-4 space-y-2">
                             <label id="child-parent-aadhaar-label" for="book-child-parent-aadhaar" class="block text-xs sm:text-sm font-bold text-rose-950">
-                                শিশুর নতুন আধার কার্ড এনরোল্ড করতে বাবা বা মায়ের আধার নম্বর (১২ ডিজিট) <span class="text-rose-700 font-extrabold">*</span>
+                                শিশুর নতুন আধার কার্ড এনরোল করতে বাবা বা মায়ের আধার নম্বর (১২ ডিজিট) <span class="text-rose-700 font-extrabold">*</span>
                             </label>
                             <input type="tel" id="book-child-parent-aadhaar" inputmode="numeric" maxlength="12" minlength="12" pattern="[0-9]{12}" oninput="handleConfiguredAadhaarInput(this)" placeholder="বাবা বা মায়ের ১২ সংখ্যার আধার নম্বর লিখুন" class="w-full px-4 py-3 rounded-xl border border-rose-400 bg-white focus:ring-2 focus:ring-teal-800 outline-none text-sm font-bold tracking-wider text-slate-950">
                             <p id="child-parent-aadhaar-helper" class="text-xs text-rose-950 font-semibold">
@@ -658,8 +668,9 @@
     <!-- ফুটার -->
     <footer class="bg-[#ffffff] border-t-2 border-slate-300 mt-12 py-6 px-4 text-center text-xs sm:text-sm text-slate-800 space-y-1.5 no-print">
         <p class="font-bold text-slate-950" id="footer-office-name">AADHAAR ENROLLMENT CENTER CDPO OFFICE AMARPUR</p>
+        <p id="footer-office-sub-address" class="text-xs text-slate-700 font-semibold">অমরপুর, গোমতী জেলা, ত্রিপুরা • অফিস সময়: সকাল ১০:৩০ থেকে বিকাল ০৪:৩০ (শনি, রবি ও সরকারি ছুটি ব্যতীত)</p>
         <p><span id="footer-wa-prefix">হোয়াটসঅ্যাপ সাপোর্ট:</span> <strong class="text-slate-950" id="footer-phone">7628852177</strong> <span id="footer-wa-suffix">(শুধুমাত্র মেসেজ করবেন, কল করবেন না)</span></p>
-        <p class="text-xs text-slate-700 font-semibold">© ২০২৬ সর্বস্বত্ব সংরক্ষিত</p>
+        <p class="text-xs text-slate-700 font-semibold">© ২০২৬ সর্বস্বত্ব সংরক্ষিত • AADHAAR ENROLLMENT CENTER CDPO OFFICE AMARPUR</p>
     </footer>
 
     <!-- সুরক্ষিত অ্যাডমিন ও সেটিংস প্যানেল মডাল -->
@@ -758,7 +769,7 @@
                     </button>
                 </div>
 
-                <!-- ১. বুকিং চেকলিস্ট ট্যাব (ডিফল্টভাবে আজকের বুকিং + তারিখ সিলেক্ট করে পুরনো/আগামী দিনের বুকিং) -->
+                <!-- ১. বুকিং চেকলিস্ট ট্যাব (ডিফল্টভাবে আজকের বুকিং + তারিখ সিলেক্ট করে পুরনো/আগামী দিন) -->
                 <div id="admin-tab-bookings" class="hidden space-y-4">
                     <div class="bg-[#f1f8f6] border-2 border-teal-400 rounded-2xl p-3.5 space-y-3">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1175,6 +1186,7 @@
                     <h3 class="text-lg font-bold text-slate-950 flex items-center gap-2">
                         <i class="fas fa-calendar-days text-emerald-800"></i> লাইভ স্লট ক্যালেন্ডার প্রিভিউ
                     </h3>
+                    <p class="text-xs text-slate-700 font-semibold mt-0.5">আগামী ১৬ দিনের খালি ও বুকড স্লটের রিয়েল-টাইম তথ্য (শনি, রবি ও সরকারি ছুটির দিন ব্যতীত)</p>
                 </div>
                 <button type="button" onclick="closeLiveCalendarModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-300 flex items-center justify-center text-slate-900 cursor-pointer">
                     <i class="fas fa-times"></i>
@@ -1207,6 +1219,7 @@
                     <h3 class="text-lg font-bold text-slate-950 flex items-center gap-2">
                         <i class="fas fa-file-arrow-down text-sky-800"></i> অফিসিয়াল ফর্ম ডাউনলোড কর্নার
                     </h3>
+                    <p class="text-xs text-slate-700 font-semibold mt-0.5">প্রয়োজনীয় ডকুমেন্ট গাইডলাইন ও অফিসিয়াল নথির তালিকা সহজে দেখুন ও ডাউনলোড করুন</p>
                 </div>
                 <button type="button" onclick="closePublicFormsModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-300 flex items-center justify-center text-slate-900 cursor-pointer">
                     <i class="fas fa-times"></i>
@@ -1326,7 +1339,7 @@
                 heroBookBtn: "অ্যাপয়েন্টমেন্ট বুক করুন",
                 heroChecklistBtn: "বুকিং চেকলিস্ট ও সেটিংস",
                 linksHubTitle: "গুরুত্বপূর্ণ লিংক ও অনলাইন সেবাসমূহ",
-                linksHubSub: "প্রয়োজনীয় পোর্টাল, লোকেশন ও ফর্ম লিংকগুলো নিচে দেওয়া হলো",
+                linksHubSub: "প্রয়োজনীয় পোর্টাল, লোকেশন ও ফর্ম লিংকগুলো নিচে দেওয়া হলো — কাজের আগে অফিস লোকেশন ও অফিসিয়াল নথি নির্দেশিকা যাচাই করে নিন",
                 linksSettingsBtn: "সেটিং (Settings)",
                 docFinderHeading: "আপনি কী আপডেট করতে চান? নিচে ক্লিক করে ডকুমেন্ট ও চার্জ দেখুন",
                 docPdfBtn: "অফিসিয়াল তালিকা (PDF)",
@@ -1435,10 +1448,10 @@
                 catGender: "जेंडर अपडेट",
                 catAddress: "पता अपडेट",
                 catBiometric: "बायोमेट्रिक अपडेट",
-                catMobile: "मोবাইল नंबर",
+                catMobile: "मोबाइल नंबर",
                 catEmail: "ईमेल आईडी अपडेट",
                 catChild: "शिशु (0-5 वर्ष)",
-                catYouth5to18: "5 থেকে 18 ( 5-18 years )",
+                catYouth5to18: "5 से 18 ( 5-18 years )",
                 backHomeBtn: "होम पेज पर वापस जाएं",
                 bookingFormHeading: "अपॉइंटमेंट स्लॉट बुकिंग फॉर्म",
                 btnManageFields: "फील्ड जोड़ें / हटाएं",
@@ -1455,7 +1468,7 @@
                     <p>• आधार कार्ड में <strong>बायोमेट्रिक और पता अपडेट</strong> होना चाहिए।</p>
                     <p>• <strong>पिता का नाम और माता का नाम</strong> बच्चे के <strong>जन्म प्रमाणपत्र (Birth Certificate)</strong> से मेल खाना चाहिए।</p>
                 `,
-                youth518PopupBadge: "5 থেকে 18 ( 5-18 years ) नया नामांकन",
+                youth518PopupBadge: "5 से 18 ( 5-18 years ) नया नामांकन",
                 youth518PopupTitle: "5-18 years नया आधार कार्ड बनाने के लिए माता-पिता का आधार नंबर लगेगा",
                 youth518PopupHtml: `<p>5-18 years आयु वर्ग के लिए नया आधार नामांकन करने हेतु माता या पिता का आधार नंबर आवश्यक है। नीचे फॉर्म में माता या पिता का आधार नंबर दर्ज करें।</p>`,
                 popupConfirmBtn: "ठीक है, माता-पिता का आधार नंबर दर्ज करूंगा"
@@ -1755,9 +1768,9 @@
             dailySlotLimit: 20,
             aadhaarDigitLength: 12,
             mobileDigitLength: 10,
-            bookingIntroText: "বুকিং করার সাথে সাথেই আপনার তথ্য অটোমেটিক ক্লাউড স্টোরেজে সংরক্ষিত হবে এবং অফিসিয়াল পিডিএফ স্লিপ জেনারেট হবে।",
-            bookingExtraInfo: "",
-            bookingFooterInfo: "",
+            bookingIntroText: "বুকিং করার সাথে সাথেই আপনার তথ্য অটোমেটিক ক্লাউড স্টোরেজে সংরক্ষিত হবে এবং অফিসিয়াল পিডিএফ স্লিপ জেনারেট হবে। অনলাইন স্লট বুকিং সম্পূর্ণ বিনামূল্যে; নির্ধারিত সময়ে মূল কাগজপত্র ও পিডিএফ স্লিপসহ কেন্দ্রে উপস্থিত থাকবেন।",
+            bookingExtraInfo: "• অফিসে আসার সময় অবশ্যই মূল ডকুমেন্ট (Original Document) ও স্লিপের কপি সাথে রাখবেন।\n• শনি, রবি ও সরকারি ছুটির দিনে কোনো স্লট চালু থাকে না; শুধুমাত্র হোয়াটসঅ্যাপে মেসেজ করুন (7628852177), কল করবেন না।",
+            bookingFooterInfo: "• বুকিং সম্পন্ন হওয়ার পর টোকেন নম্বর সংরক্ষণ করুন। প্রয়োজনে মেনু থেকে 'বুকিং স্ট্যাটাস ও স্লিপ ডাউনলোড' অপশনে গিয়ে পুনরায় স্লিপ যাচাই বা ডাউনলোড করতে পারবেন।",
             slotRuleNote: "• সকাল ১০:৩০ থেকে বিকাল ০৪:৩০-এর মধ্যে স্লট সংখ্যা অনুযায়ী স্বয়ংক্রিয়ভাবে সময় তৈরি হয় এবং যে সময়ের স্লট পার হয়ে গেছে তা স্বয়ংক্রিয়ভাবে বন্ধ হয়ে পরবর্তী সময়ে বুকিং করা যাবে।",
             pin: "31121999",
             securityQuestion: "তোমার প্রিয় মানুষটার নাম কি?",
@@ -2142,7 +2155,6 @@
 
         function saveVaultCache() {
             try {
-                /* localStorage-এ কেবল হালকা মেটাডাটা রাখা হচ্ছে যাতে কোটা না ভরে */
                 const metaState = {
                     vaultPin: fileVaultState.vaultPin,
                     vaultQuestion: fileVaultState.vaultQuestion,
@@ -2369,10 +2381,8 @@
                     dataUrl: ""
                 };
 
-                /* মূল ফাইলটি IndexedDB ১০ GB স্টোরেজে রাখা হচ্ছে */
                 await putFileBlobInIDB(entryId, file, { title: entry.title, fileName: entry.fileName });
 
-                /* ছোট ফাইল (< 450KB) হলে ক্লাউড সিঙ্কের জন্য DataURL-ও রাখা হচ্ছে */
                 if (file.size <= 450 * 1024) {
                     try { entry.dataUrl = await readFileAsDataURL(file); } catch (e) {}
                 }
@@ -2400,7 +2410,6 @@
             const item = (fileVaultState.lockedFiles || []).find(f => f.id === fileId);
             if (!item) return;
 
-            /* প্রথমে ১০ GB IndexedDB থেকে মূল Blob নেওয়া হচ্ছে */
             const blob = await getFileBlobFromIDB(fileId);
             if (blob) {
                 const url = URL.createObjectURL(blob);
@@ -2644,18 +2653,20 @@
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <h4 class="text-base sm:text-lg font-bold text-slate-950">${escapeHTML(data.title)}</h4>
-                                <span class="text-xs sm:text-sm font-extrabold bg-emerald-100 text-emerald-950 border border-emerald-400 px-3 py-0.5 rounded-full">চার্জ: ${escapeHTML(data.fee)}</span>
+                                <span class="text-xs sm:text-sm font-extrabold text-emerald-950 bg-emerald-100 border border-emerald-400 px-3 py-1 rounded-full">${escapeHTML(data.fee)}</span>
                             </div>
                             <p class="text-xs sm:text-sm text-slate-800 font-semibold mt-1">${escapeHTML(data.subtitle)}</p>
                         </div>
-                        <button type="button" onclick="bookWithService('${escapeHTML(activeDocCatKey)}')" class="bg-teal-900 hover:bg-teal-950 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl shadow-2xs transition flex items-center gap-1.5 cursor-pointer shrink-0">
-                            <i class="fas fa-calendar-check"></i> এই কাজের স্লট বুক করুন
+                        <button type="button" onclick="bookWithService('${escapeHTML(activeDocCatKey)}')" class="bg-teal-900 hover:bg-teal-950 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 shrink-0 cursor-pointer">
+                            <i class="fas fa-calendar-plus"></i> এই সেবার স্লট বুক করুন
                         </button>
                     </div>
-                    <ul class="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1">
-                        ${(data.docs || []).map(doc => `<li class="bg-white p-3.5 rounded-xl border border-slate-300 text-xs sm:text-sm text-slate-950 font-bold flex items-start gap-2.5 shadow-2xs"><i class="fas fa-check-circle text-emerald-800 mt-1 shrink-0"></i><span>${escapeHTML(doc)}</span></li>`).join('')}
+                    <ul class="space-y-2 text-xs sm:text-sm text-slate-950 font-semibold pt-1">
+                        ${(data.docs || []).map(d => `<li class="flex items-start gap-2.5"><i class="fas fa-check-circle text-emerald-800 mt-1 shrink-0"></i><span>${escapeHTML(d)}</span></li>`).join('')}
                     </ul>
-                    <p class="text-xs sm:text-sm text-slate-950 bg-[#fffbeb] border border-amber-400 px-4 py-3 rounded-xl font-semibold leading-relaxed">⚠️ ${escapeHTML(data.note)}</p>
+                    <div class="bg-[#fffbeb] border border-amber-400 rounded-xl p-3.5 text-xs sm:text-sm text-slate-950 font-semibold leading-relaxed">
+                        <strong class="text-amber-950">বিশেষ নির্দেশনা:</strong> ${escapeHTML(data.note)}
+                    </div>
                 `;
             }
         }
@@ -2705,6 +2716,29 @@
             document.getElementById('menu-wa-link').href = `https://wa.me/91${encodeURIComponent(portalConfig.phone)}`;
             document.getElementById('menu-map-link').href = sanitizeURL(portalConfig.mapLink);
             document.getElementById('display-sec-question').textContent = portalConfig.securityQuestion;
+
+            const extraBox = document.getElementById('booking-extra-info-box');
+            if (extraBox) {
+                if (portalConfig.bookingExtraInfo && portalConfig.bookingExtraInfo.trim()) {
+                    extraBox.textContent = portalConfig.bookingExtraInfo;
+                    extraBox.classList.remove('hidden');
+                } else {
+                    extraBox.classList.add('hidden');
+                }
+            }
+            const footerBox = document.getElementById('booking-footer-info-box');
+            if (footerBox) {
+                if (portalConfig.bookingFooterInfo && portalConfig.bookingFooterInfo.trim()) {
+                    footerBox.textContent = portalConfig.bookingFooterInfo;
+                    footerBox.classList.remove('hidden');
+                } else {
+                    footerBox.classList.add('hidden');
+                }
+            }
+            const slotRuleEl = document.getElementById('slot-availability-hint');
+            if (slotRuleEl && portalConfig.slotRuleNote) slotRuleEl.textContent = portalConfig.slotRuleNote;
+            const introEl = document.getElementById('booking-intro-text');
+            if (introEl && portalConfig.bookingIntroText) introEl.textContent = portalConfig.bookingIntroText;
 
             rebuildSlotOptions();
             renderStandardBookingFields();
@@ -3264,12 +3298,36 @@
 
         function openFaqModal() {
             document.getElementById('faq-modal').classList.remove('hidden');
-            document.getElementById('faq-list-container').innerHTML = `<div class="bg-slate-50 border border-slate-300 rounded-2xl p-4 text-sm font-semibold">• অনলাইন স্লট বুকিং সম্পূর্ণ বিনামূল্যে। শুধুমাত্র নির্ধারিত চার্জ অফিসে জমা দেবেন।<br>• যোগাযোগ: 7628852177 (শুধুমাত্র হোয়াটসঅ্যাপ মেসেজ)।</div>`;
+            document.getElementById('faq-list-container').innerHTML = `
+                <div class="bg-slate-50 border border-slate-300 rounded-2xl p-4 text-sm font-semibold space-y-1.5">
+                    <p class="font-bold text-teal-950">১. অনলাইন স্লট বুকিং কি ফ্রি?</p>
+                    <p>• হ্যাঁ, অনলাইন অ্যাপয়েন্টমেন্ট বুকিং সম্পূর্ণ বিনামূল্যে। শুধুমাত্র নির্ধারিত সরকারি চার্জ অফিসে কাজের সময় জমা দেবেন।</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-300 rounded-2xl p-4 text-sm font-semibold space-y-1.5">
+                    <p class="font-bold text-teal-950">২. ডকুমেন্ট তালিকার কোনো কাগজ না থাকলে কী করব?</p>
+                    <p>• আপনি যেটা আপডেট করবেন (নাম, ঠিকানা বা জন্ম তারিখ) ওই অপশনে ক্লিক করে বুকিং করে নিতে পারেন এবং পরবর্তী সময়ে অফিসে এসে গাইডলাইন অনুসারে অন্য বৈধ ডকুমেন্ট দিয়ে আপডেট করতে পারবেন।</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-300 rounded-2xl p-4 text-sm font-semibold space-y-1.5">
+                    <p class="font-bold text-teal-950">৩. কীভাবে যোগাযোগ করব?</p>
+                    <p>• যোগাযোগ নম্বর: 7628852177 (শুধুমাত্র হোয়াটসঅ্যাপে মেসেজ করুন, কল করবেন না)। শনি, রবি ও সরকারি ছুটির দিনে অফিস বন্ধ থাকে।</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-300 rounded-2xl p-4 text-sm font-semibold space-y-1.5">
+                    <p class="font-bold text-teal-950">৪. ০–৫ বছর ও ৫ থেকে ১৮ বছর বয়সীদের নতুন এনরোলমেন্টে কী নিয়ম?</p>
+                    <p>• ০–৫ বছর বয়সে নতুন আধার কার্ড করতে গেলে মা-বাবার আধার কার্ড আপডেট থাকতে হবে (বায়োমেট্রিক ও ঠিকানা আপডেট থাকতে হবে) এবং বাবার নাম ও মার নাম বাচ্চার বার্থ সার্টিফিকেটের সাথে মিল থাকতে হবে। ৫ থেকে ১৮ বছর বয়সীদের ক্ষেত্রে বাবা বা মায়ের আধার নম্বর ও প্রয়োজনীয় জন্ম/পরিচয় নথি সাথে আনতে হবে।</p>
+                </div>
+                <div class="bg-slate-50 border border-slate-300 rounded-2xl p-4 text-sm font-semibold space-y-1.5">
+                    <p class="font-bold text-teal-950">৫. বুকিং স্লিপ হারিয়ে গেলে বা স্ট্যাটাস কীভাবে দেখব?</p>
+                    <p>• উপরের ডানদিকের থ্রি-ডট মেনু থেকে 'বুকিং স্ট্যাটাস ও স্লিপ ডাউনলোড' অপশনে গিয়ে আপনার টোকেন নম্বর, আধার নম্বর বা মোবাইল নম্বর দিয়ে বুকিংয়ের বর্তমান অবস্থা যাচাই ও স্লিপ ডাউনলোড করতে পারবেন।</p>
+                </div>
+            `;
         }
         function closeFaqModal() { document.getElementById('faq-modal').classList.add('hidden'); }
         function openPublicFormsModal() {
             document.getElementById('public-forms-modal').classList.remove('hidden');
-            document.getElementById('public-forms-list').innerHTML = `<a href="https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf" target="_blank" class="block bg-slate-50 border border-slate-300 rounded-2xl p-4 font-bold text-teal-950">📄 UIDAI অফিসিয়াল ডকুমেন্ট তালিকা (PDF)</a>`;
+            document.getElementById('public-forms-list').innerHTML = `
+                <a href="https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf" target="_blank" class="block bg-slate-50 border border-slate-300 hover:bg-teal-50 rounded-2xl p-4 font-bold text-teal-950">📄 UIDAI অফিসিয়াল ডকুমেন্ট তালিকা (PDF)</a>
+                <a href="https://uidai.gov.in" target="_blank" class="block bg-slate-50 border border-slate-300 hover:bg-teal-50 rounded-2xl p-4 font-bold text-teal-950">🌐 UIDAI অফিসিয়াল পোর্টাল ও নির্দেশিকা</a>
+            `;
         }
         function closePublicFormsModal() { document.getElementById('public-forms-modal').classList.add('hidden'); }
 
