@@ -1510,8 +1510,17 @@
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'aadhaar-enrollment-center';
+        const fallbackFirebaseConfig = {
+            apiKey: "AIzaSyDsZzJ2dJ40s_1p6BTctalSf8pw3ViEhLI",
+            authDomain: "aadhaar-enrollment-center.firebaseapp.com",
+            projectId: "aadhaar-enrollment-center",
+            storageBucket: "aadhaar-enrollment-center.firebasestorage.app",
+            messagingSenderId: "486970911567",
+            appId: "1:486970911567:web:3ad65b331057386031333a",
+            measurementId: "G-731GGW6DJ4"
+        };
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : fallbackFirebaseConfig;
 
         let db = null;
         let auth = null;
@@ -1520,7 +1529,8 @@
 
         async function initCloudStorage() {
             if (!firebaseConfig) {
-                window.setCloudBadge?.('error', 'ক্লাউড কনফিগ পাওয়া যায়নি');
+                window.setCloudBadge?.('syncing', 'অফলাইন/ডেমো মোড (ক্লাউড কনফিগ সেট নেই)');
+                console.warn('Firebase config not found. Running in-memory mode. Set __firebase_config or fallbackFirebaseConfig for real-time cloud sync.');
                 return;
             }
             try {
