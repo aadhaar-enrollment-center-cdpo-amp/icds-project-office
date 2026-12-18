@@ -99,13 +99,13 @@
                     <div id="three-dot-menu" class="hidden absolute right-0 mt-2 w-72 bg-white rounded-2xl shadow-xl border border-slate-300 py-2 z-50 text-sm">
                         <button type="button" onclick="switchView('front'); closeThreeDotMenu()" class="w-full text-left px-4 py-3 hover:bg-slate-100 flex items-center gap-3 text-slate-950 font-bold cursor-pointer">
                             <i class="fas fa-home text-teal-800 w-4"></i> <span id="menu-home-text">হোম পেজ</span>
-                        </button>
-                        <button type="button" onclick="switchView('booking'); closeThreeDotMenu()" class="w-full text-left px-4 py-3 hover:bg-slate-100 flex items-center gap-3 text-slate-950 font-bold cursor-pointer">
-                            <i class="fas fa-calendar-plus text-emerald-800 w-4"></i> <span id="menu-book-text">অ্যাপয়েন্টমেন্ট বুক করুন</span>
-                        </button>
-                        <!-- নতুন আলাদা রিসেন্ট ডিটেইলস ও Date-wise ভিউ অপশন -->
+                        <!-- নতুন আলাদা রিসেন্ট ডিটেইলস (শুধুমাত্র আজকের) -->
                         <button type="button" onclick="openRecentDetailsModal(); closeThreeDotMenu()" class="w-full text-left px-4 py-3 hover:bg-cyan-50 flex items-center gap-3 text-cyan-950 font-bold cursor-pointer border-y border-cyan-100 bg-cyan-50/40">
-                            <i class="fas fa-clock-rotate-left text-cyan-800 w-4"></i> <span>রিসেন্ট ডিটেইলস (Date-wise)</span>
+                            <i class="fas fa-clock-rotate-left text-cyan-800 w-4"></i> <span>আজকের ড্যাশবোর্ড (শুধু আজকের ডাটা)</span>
+                        </button>
+                        <!-- নতুন আলাদা ডেট ওয়াইজ হিস্ট্রি অপশন -->
+                        <button type="button" onclick="openDateWiseHistoryModal(); closeThreeDotMenu()" class="w-full text-left px-4 py-3 hover:bg-indigo-50 flex items-center gap-3 text-indigo-950 font-bold cursor-pointer border-b border-indigo-100 bg-indigo-50/30">
+                            <i class="fas fa-calendar-week text-indigo-800 w-4"></i> <span>ডেট ওয়াইজ হিস্ট্রি (Date-wise History)</span>
                         </button>
                         <button type="button" onclick="openFileVaultModal(); closeThreeDotMenu()" class="w-full text-left px-4 py-3 hover:bg-amber-50 flex items-center gap-3 text-amber-950 font-bold cursor-pointer">
                             <i class="fas fa-vault text-amber-800 w-4"></i> <span>অফিসিয়াল ফাইল লকার (১০ GB)</span>
@@ -412,102 +412,134 @@
 
             <!-- জেনারেটেড বুকিং স্লিপ -->
             <div id="booking-slip-card" class="hidden bg-white border-2 border-teal-800 rounded-3xl p-6 sm:p-8 shadow-lg space-y-5">
-                <div class="flex items-center justify-between border-b border-slate-200 pb-4 gap-3 flex-wrap">
+                <div class="flex items-center justify-between border-b-2 border-teal-800 pb-4 flex-wrap gap-3">
                     <div>
-                        <span class="text-xs font-bold text-emerald-950 bg-emerald-100 px-3 py-1 rounded-full border border-emerald-400">বুকিং সফল ও পিডিএফ স্লিপ</span>
-                        <h3 id="slip-office-name" class="text-lg sm:text-xl font-bold text-slate-950 mt-1.5">AADHAAR ENROLLMENT CENTER CDPO OFFICE AMARPUR</h3>
-                        <p class="text-xs sm:text-sm text-slate-800 font-semibold">অফিসিয়াল অ্যাপয়েন্টমেন্ট কনফার্মেশন স্লিপ</p>
+                        <span class="text-xs font-extrabold uppercase tracking-wider bg-teal-100 text-teal-950 px-3 py-1 rounded-full border border-teal-400">Official Appointment Slip</span>
+                        <h3 class="text-xl font-bold text-slate-950 mt-2">AADHAAR ENROLLMENT CENTER CDPO OFFICE AMARPUR</h3>
                     </div>
-                    <div class="text-right bg-teal-50 px-4 py-2 rounded-2xl border border-teal-400">
-                        <p class="text-xs text-slate-800 font-bold">টোকেন নম্বর</p>
-                        <p id="slip-token" class="text-lg font-extrabold text-teal-950">#AMP-101</p>
-                    </div>
-                    <div class="flex flex-col items-center bg-white p-2 rounded-2xl border border-slate-300 shadow-2xs shrink-0" title="অফিসিয়াল ভেরিফিকেশন QR কোড">
-                        <div id="slip-qr-code-box" class="w-16 h-16 flex items-center justify-center"></div>
-                        <span class="text-[10px] font-extrabold text-slate-700 mt-1">Verify QR</span>
+                    <div class="text-right">
+                        <span class="text-xs font-bold text-slate-700 block">টোকেন নম্বর</span>
+                        <strong id="slip-token" class="text-2xl font-extrabold text-teal-950">#AMP-101</strong>
                     </div>
                 </div>
-
-                <div class="bg-slate-50 border border-slate-300 rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm text-slate-950">
-                    <div id="slip-row-name"><span class="text-slate-700 font-semibold">আবেদনকারীর নাম:</span> <strong id="slip-name" class="block sm:inline text-slate-950"></strong></div>
-                    <div id="slip-row-parent"><span class="text-slate-700 font-semibold">পিতা/স্বামী/মাতার নাম:</span> <strong id="slip-parent-guardian-name" class="block sm:inline text-slate-950"></strong></div>
-                    <div id="slip-row-last4"><span id="slip-aadhaar-label-text" class="text-slate-700 font-semibold">আধার নম্বর:</span> <strong id="slip-id-last4" class="block sm:inline text-slate-950"></strong></div>
-                    <div id="slip-row-phone"><span id="slip-phone-label-text" class="text-slate-700 font-semibold">মোবাইল নম্বর:</span> <strong id="slip-phone" class="block sm:inline text-slate-950"></strong></div>
-                    <div id="slip-row-address" class="sm:col-span-2"><span class="text-slate-700 font-semibold">ঠিকানা:</span> <strong id="slip-address" class="block sm:inline text-slate-950"></strong></div>
-                    <div id="slip-custom-fields-list" class="hidden sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-200"></div>
-                    <div class="sm:col-span-2 pt-2 border-t border-slate-200"><span class="text-slate-700 font-semibold">সেবার ধরন:</span> <strong id="slip-service" class="text-teal-950 block sm:inline"></strong></div>
-                    <div><span class="text-slate-700 font-semibold">তারিখ ও সময়:</span> <strong id="slip-datetime" class="text-teal-950 block sm:inline"></strong></div>
-                    <div><span class="text-slate-700 font-semibold">নির্ধারিত চার্জ:</span> <strong id="slip-fee" class="text-emerald-950 block sm:inline"></strong></div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><span class="text-xs text-slate-600 block font-bold">আবেদনকারীর নাম</span><strong id="slip-name" class="text-slate-950">—</strong></div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><span class="text-xs text-slate-600 block font-bold">পিতা/স্বামী/মাতার নাম</span><strong id="slip-parent-guardian-name" class="text-slate-950">—</strong></div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><span class="text-xs text-slate-600 block font-bold">আধার নম্বর</span><strong id="slip-id-last4" class="text-slate-950">—</strong></div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200"><span class="text-xs text-slate-600 block font-bold">মোবাইল নম্বর</span><strong id="slip-phone" class="text-slate-950">—</strong></div>
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 sm:col-span-2"><span class="text-xs text-slate-600 block font-bold">ঠিকানা</span><strong id="slip-address" class="text-slate-950">—</strong></div>
+                    <div class="bg-teal-50 p-3 rounded-xl border border-teal-300"><span class="text-xs text-teal-900 block font-bold">সেবার ধরন</span><strong id="slip-service" class="text-teal-950">—</strong></div>
+                    <div class="bg-teal-50 p-3 rounded-xl border border-teal-300"><span class="text-xs text-teal-900 block font-bold">তারিখ ও সময়</span><strong id="slip-datetime" class="text-teal-950">—</strong></div>
+                    <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-300 sm:col-span-2"><span class="text-xs text-emerald-900 block font-bold">নির্ধারিত চার্জ</span><strong id="slip-fee" class="text-emerald-950">—</strong></div>
                 </div>
-
-                <div class="bg-[#fffbeb] border border-amber-400 p-4 rounded-2xl text-xs sm:text-sm text-slate-950 space-y-1 font-medium">
-                    <p class="font-bold text-amber-950">জরুরি নির্দেশনা:</p>
-                    <p>• স্লিপটি PDF ডাউনলোড বা প্রিন্ট করে মূল ডকুমেন্টসহ অফিসে নিয়ে আসুন। নির্দিষ্ট সময়ে উপস্থিত থাকবেন।</p>
-                    <p>• অনলাইন স্লট বুকিং সম্পূর্ণ বিনামূল্যে। শুধুমাত্র নির্ধারিত চার্জ অফিসে কাজের সময় জমা দেবেন।</p>
-                    <p>• যোগাযোগ: <span id="slip-contact-phone" class="font-bold">7628852177</span> (শুধুমাত্র হোয়াটসঅ্যাপে মেসেজ করুন, কল করবেন না).</p>
-                </div>
-
-                <div id="slip-action-buttons" class="flex flex-wrap gap-3 no-print" data-html2canvas-ignore="true">
-                    <button type="button" id="download-pdf-btn" onclick="downloadBookingSlipPDF()" class="flex-1 min-w-[200px] bg-teal-900 hover:bg-teal-950 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer shadow-xs transition">
-                        <i class="fas fa-file-pdf"></i> <span>PDF ফাইল ডাউনলোড করুন</span>
-                    </button>
-                    <button type="button" onclick="printBookingSlip()" class="bg-slate-950 hover:bg-slate-800 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition">
-                        <i class="fas fa-print"></i> <span>প্রিন্ট</span>
-                    </button>
-                    <button type="button" onclick="sendSlipToWhatsApp()" class="flex-1 min-w-[180px] bg-emerald-800 hover:bg-emerald-900 text-white font-bold py-3 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 cursor-pointer transition">
-                        <i class="fab fa-whatsapp"></i> <span>হোয়াটসঅ্যাপে পাঠান</span>
-                    </button>
+                <div class="flex flex-wrap gap-2 pt-2 no-print">
+                    <button type="button" onclick="printBookingSlip()" class="flex-1 bg-teal-900 hover:bg-teal-950 text-white font-bold py-3 px-4 rounded-xl text-sm cursor-pointer"><i class="fas fa-print mr-1.5"></i> প্রিন্ট / PDF ডাউনলোড</button>
+                    <button type="button" onclick="sendSlipToWhatsApp()" class="flex-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-3 px-4 rounded-xl text-sm cursor-pointer"><i class="fab fa-whatsapp mr-1.5"></i> হোয়াটসঅ্যাপে পাঠান</button>
                 </div>
             </div>
         </div>
-
     </main>
 
-    <!-- নতুন আলাদা মডাল: রিসেন্ট ডিটেইলস (আগের ডাটা দেখাবে না + সাইডে Date-wise নেভিগেশন) -->
+    <!-- নতুন আলাদা মডাল: আজকের ড্যাশবোর্ড (শুধুমাত্র আজকের ডাটা, পুরনো ডাটা দেখাবে না) -->
     <div id="recent-details-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print">
-        <div class="bg-[#ffffff] rounded-3xl max-w-5xl w-full p-5 sm:p-6 shadow-2xl border-2 border-cyan-500 space-y-4 max-h-[92vh] overflow-hidden flex flex-col">
+        <div class="bg-[#ffffff] rounded-3xl max-w-4xl w-full p-5 sm:p-6 shadow-2xl border-2 border-cyan-500 space-y-4 max-h-[92vh] overflow-hidden flex flex-col">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3 shrink-0 gap-2 flex-wrap">
                 <div class="flex items-center gap-2.5">
                     <div class="w-10 h-10 rounded-2xl bg-cyan-100 text-cyan-950 border border-cyan-400 flex items-center justify-center text-lg">
                         <i class="fas fa-clock-rotate-left"></i>
                     </div>
                     <div>
-                        <h3 class="text-base sm:text-lg font-bold text-slate-950">রিসেন্ট বুকিং ডিটেইলস (Date-wise ভিউ)</h3>
-                        <p class="text-xs text-slate-700 font-semibold">আগের পুরনো ডাটা এখানে দেখাবে না — শুধুমাত্র আজকের বা নির্বাচিত তারিখের তথ্য</p>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-950">আজকের ড্যাশবোর্ড (Today's Dashboard)</h3>
+                        <p class="text-xs text-slate-700 font-semibold">পুরনো কোনো তারিখের ডাটা এখানে দেখাবে না — শুধুমাত্র আজকের বুকিং</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeRecentDetailsModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-300 flex items-center justify-center text-slate-900 cursor-pointer">
-                    <i class="fas fa-times"></i>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="closeRecentDetailsModal(); openDateWiseHistoryModal();" class="text-xs font-bold bg-indigo-100 hover:bg-indigo-200 text-indigo-950 border border-indigo-300 px-3 py-2 rounded-xl cursor-pointer flex items-center gap-1.5">
+                        <i class="fas fa-calendar-week"></i> ডেট ওয়াইজ হিস্ট্রি দেখুন
+                    </button>
+                    <button type="button" onclick="closeRecentDetailsModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-300 flex items-center justify-center text-slate-900 cursor-pointer">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
             </div>
 
-            <div class="flex-1 overflow-hidden grid grid-cols-1 md:grid-cols-12 gap-4 min-h-0">
-                <!-- সাইডবার: Date-wise ডাটা দেখার পদ্ধতি -->
-                <aside class="md:col-span-4 bg-slate-50 border border-slate-300 rounded-2xl p-3.5 overflow-y-auto space-y-2.5">
-                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
-                        <h4 class="text-xs sm:text-sm font-extrabold text-slate-950 flex items-center gap-1.5">
-                            <i class="fas fa-calendar-day text-cyan-900"></i> তারিখ অনুযায়ী (Date-wise)
-                        </h4>
-                    </div>
-                    <div id="recent-datewise-sidebar" class="space-y-1.5"></div>
-                </aside>
-
-                <!-- মূল তালিকা: প্রথমে ব্যক্তির নাম, তারপর সময়, তারপরে আপডেট সম্পন্ন হয়েছে বা হয়নি -->
-                <section class="md:col-span-8 flex flex-col min-h-0 overflow-hidden bg-white border border-slate-300 rounded-2xl">
+            <div class="flex-1 overflow-hidden flex flex-col min-h-0">
+                <!-- মূল তালিকা: শুধুমাত্র আজকের তারিখের ডাটা -->
+                <section class="flex-1 flex flex-col min-h-0 overflow-hidden bg-white border border-slate-300 rounded-2xl">
                     <div class="bg-cyan-50 border-b border-cyan-200 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap shrink-0">
                         <span id="recent-selected-date-label" class="text-xs sm:text-sm font-extrabold text-cyan-950">আজকের রিসেন্ট বুকিং</span>
-                        <span id="recent-selected-count-badge" class="text-xs font-extrabold bg-white text-cyan-950 border border-cyan-400 px-2.5 py-0.5 rounded-full">০ জন</span>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="recent-selected-status-summary" class="text-xs font-extrabold bg-emerald-100 text-emerald-950 border border-emerald-400 px-2.5 py-0.5 rounded-full">সম্পন্ন: ০ • বাকি: ০</span>
+                            <span id="recent-selected-count-badge" class="text-xs font-extrabold bg-white text-cyan-950 border border-cyan-400 px-2.5 py-0.5 rounded-full">০ জন</span>
+                        </div>
                     </div>
                     <div class="overflow-y-auto flex-1">
                         <table class="w-full text-left border-collapse text-xs sm:text-sm">
                             <thead class="sticky top-0 bg-slate-100 border-b border-slate-300 z-10">
                                 <tr class="font-bold text-slate-950">
+                                    <th class="p-3 w-16 text-center">ক্রমিক</th>
                                     <th class="p-3">১. ব্যক্তির নাম</th>
                                     <th class="p-3">২. সময় (স্লট)</th>
                                     <th class="p-3 text-right">৩. আপডেট স্ট্যাটাস</th>
                                 </tr>
                             </thead>
                             <tbody id="recent-details-tbody"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- নতুন আলাদা মডাল: ডেট ওয়াইজ হিস্ট্রি (Date-wise History) -->
+    <div id="datewise-history-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-xs z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-[#ffffff] rounded-3xl max-w-5xl w-full p-5 sm:p-6 shadow-2xl border-2 border-indigo-500 space-y-4 max-h-[92vh] overflow-hidden flex flex-col">
+            <div class="flex items-center justify-between border-b border-slate-200 pb-3 shrink-0 gap-2 flex-wrap">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-950 border border-indigo-400 flex items-center justify-center text-lg">
+                        <i class="fas fa-calendar-week"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base sm:text-lg font-bold text-slate-950">ডেট ওয়াইজ হিস্ট্রি (Date-wise History)</h3>
+                        <p class="text-xs text-slate-700 font-semibold">যেকোনো পুরনো বা বর্তমান তারিখের বুকিং ইতিহাস আলাদাভাবে দেখুন</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeDateWiseHistoryModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-300 flex items-center justify-center text-slate-900 cursor-pointer">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 overflow-hidden grid grid-cols-1 md:grid-cols-12 gap-4 min-h-0">
+                <!-- সাইডবার: সব তারিখের হিস্ট্রি তালিকা -->
+                <aside class="md:col-span-4 bg-slate-50 border border-slate-300 rounded-2xl p-3.5 overflow-y-auto space-y-2.5">
+                    <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+                        <h4 class="text-xs sm:text-sm font-extrabold text-slate-950 flex items-center gap-1.5">
+                            <i class="fas fa-history text-indigo-900"></i> সকল তারিখ (History)
+                        </h4>
+                    </div>
+                    <div id="history-datewise-sidebar" class="space-y-1.5"></div>
+                </aside>
+
+                <!-- নির্বাচিত তারিখের হিস্ট্রি টেবিল -->
+                <section class="md:col-span-8 flex flex-col min-h-0 overflow-hidden bg-white border border-slate-300 rounded-2xl">
+                    <div class="bg-indigo-50 border-b border-indigo-200 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap shrink-0">
+                        <span id="history-selected-date-label" class="text-xs sm:text-sm font-extrabold text-indigo-950">তারিখ নির্বাচন করুন</span>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span id="history-selected-status-summary" class="text-xs font-extrabold bg-emerald-100 text-emerald-950 border border-emerald-400 px-2.5 py-0.5 rounded-full">সম্পন্ন: ০ • বাকি: ০</span>
+                            <span id="history-selected-count-badge" class="text-xs font-extrabold bg-white text-indigo-950 border border-indigo-400 px-2.5 py-0.5 rounded-full">০ জন</span>
+                        </div>
+                    </div>
+                    <div class="overflow-y-auto flex-1">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead class="sticky top-0 bg-slate-100 border-b border-slate-300 z-10">
+                                <tr class="font-bold text-slate-950">
+                                    <th class="p-3 w-16 text-center">ক্রমিক</th>
+                                    <th class="p-3">১. ব্যক্তির নাম</th>
+                                    <th class="p-3">২. সময় (স্লট)</th>
+                                    <th class="p-3 text-right">৩. আপডেট স্ট্যাটাস</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-details-tbody"></tbody>
                         </table>
                     </div>
                 </section>
@@ -837,6 +869,7 @@
                         <table class="w-full text-left border-collapse text-xs sm:text-sm">
                             <thead>
                                 <tr class="bg-slate-200 text-slate-950 border-b border-slate-300 font-bold whitespace-nowrap">
+                                    <th class="p-3 w-14 text-center bg-teal-100/70">ক্রমিক</th>
                                     <th class="p-3 bg-teal-100/70">১. ব্যক্তির নাম</th>
                                     <th class="p-3 bg-teal-100/70">২. সময় (তারিখ ও স্লট)</th>
                                     <th class="p-3 bg-teal-100/70">৩. আপডেট স্ট্যাটাস</th>
@@ -1556,113 +1589,176 @@
             const count = Math.max(1, Math.min(200, parseInt(limit, 10) || 20));
             const startMins = 10 * 60 + 30;
             const endMins = 16 * 60 + 30;
-            const stepMins = (endMins - startMins) / count;
+            const step = (endMins - startMins) / count;
             const slots = [];
             for (let i = 0; i < count; i++) {
-                const slotStart = startMins + i * stepMins;
-                const slotEnd = (i === count - 1) ? endMins : (startMins + (i + 1) * stepMins);
-                slots.push(`স্লট ${toBengaliNumber(String(i + 1).padStart(2, '0'))} • ${formatMinutesTo12HrBn(slotStart)} - ${formatMinutesTo12HrBn(slotEnd)}`);
+                const s1 = startMins + i * step;
+                const s2 = startMins + (i + 1) * step;
+                slots.push(`${formatMinutesTo12HrBn(s1)} - ${formatMinutesTo12HrBn(s2)}`);
             }
             return slots;
         }
-        function getSlotEndMinutesFromIndex(slotIndexZeroBased, totalSlotsCount) {
-            const count = Math.max(1, Math.min(200, parseInt(totalSlotsCount, 10) || 20));
+
+        function escapeHTML(str) {
+            return String(str ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+        function sanitizeURL(url) {
+            const s = String(url || '').trim();
+            return (s.startsWith('http://') || s.startsWith('https://')) ? s : '#';
+        }
+        function getLocalYYYYMMDD(d = new Date()) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+        function cleanOldBookings(arr) {
+            return Array.isArray(arr) ? arr.filter(b => b && typeof b === 'object' && b.token) : [];
+        }
+        function isSlotTimePassedForDate(dateVal, slotIdx, totalSlots) {
+            if (dateVal !== getLocalYYYYMMDD()) return false;
+            const now = new Date();
+            const nowMins = now.getHours() * 60 + now.getMinutes();
             const startMins = 10 * 60 + 30;
             const endMins = 16 * 60 + 30;
-            const stepMins = (endMins - startMins) / count;
-            return (slotIndexZeroBased === count - 1) ? endMins : Math.round(startMins + (slotIndexZeroBased + 1) * stepMins);
-        }
-        function isSlotTimePassedForDate(dateStr, slotIndexZeroBased, totalSlotsCount) {
-            if (!dateStr) return false;
-            const todayStr = getLocalYYYYMMDD(new Date());
-            if (dateStr < todayStr) return true;
-            if (dateStr > todayStr) return false;
-            const now = new Date();
-            return (now.getHours() * 60 + now.getMinutes()) >= getSlotEndMinutesFromIndex(slotIndexZeroBased, totalSlotsCount);
+            const step = (endMins - startMins) / Math.max(1, totalSlots);
+            const slotEndMins = startMins + (slotIdx + 1) * step;
+            return nowMins >= slotEndMins;
         }
 
         let db = null, auth = null, currentUser = null, isCloudReady = false;
-        let pendingBookingsMap = new Map(), deletedBookingTokensSet = new Set();
-        let unsubConfig = null, unsubBookings = null, unsubVault = null;
+        let unsubConfig = null, unsubVault = null, unsubBookings = null;
         let activeDocCatKey = 'name';
-        let selectedRecentDate = null;
+        const pendingBookingsMap = new Map();
+        const deletedBookingTokensSet = new Set();
 
-        function escapeHTML(str) {
-            if (typeof str !== 'string') return '';
-            return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
-        }
-        function sanitizeURL(url) {
-            if (!url) return '#';
-            const trimmed = url.trim();
-            return /^https?:\/\//i.test(trimmed) ? escapeHTML(trimmed) : escapeHTML('https://' + trimmed);
-        }
-        function getLocalYYYYMMDD(dateObj = new Date()) {
-            return `${dateObj.getFullYear()}-${String(dateObj.getMonth() + 1).padStart(2, '0')}-${String(dateObj.getDate()).padStart(2, '0')}`;
-        }
-        function cleanOldBookings(records) {
-            const today = new Date(); today.setHours(0, 0, 0, 0);
-            return records.filter(item => {
-                if (!item || !item.date) return false;
-                const diffDays = (today.getTime() - new Date(item.date + 'T00:00:00').getTime()) / (1000 * 3600 * 24);
-                return diffDays <= 16;
-            });
-        }
+        /* ==================== নতুন আজকের ড্যাশবোর্ড (শুধুমাত্র আজকের তারিখের ডাটা) ==================== */
+        let selectedHistoryDate = null;
 
-        /* ==================== নতুন রিসেন্ট ডিটেইলস (Date-wise সাইডবার + পুরনো ডাটা বাদ) ==================== */
         function openRecentDetailsModal() {
-            selectedRecentDate = getLocalYYYYMMDD(new Date());
             document.getElementById('recent-details-modal').classList.remove('hidden');
             renderRecentDetailsModal();
         }
         function closeRecentDetailsModal() {
             document.getElementById('recent-details-modal').classList.add('hidden');
         }
-        function selectRecentDate(dateStr) {
-            selectedRecentDate = dateStr;
-            renderRecentDetailsModal();
-        }
         function renderRecentDetailsModal() {
             const todayStr = getLocalYYYYMMDD(new Date());
-            const sidebarEl = document.getElementById('recent-datewise-sidebar');
             const tbodyEl = document.getElementById('recent-details-tbody');
             const titleEl = document.getElementById('recent-selected-date-label');
             const countEl = document.getElementById('recent-selected-count-badge');
+            const statusSumEl = document.getElementById('recent-selected-status-summary');
+            if (!tbodyEl) return;
+
+            // শুধুমাত্র আজকের তারিখের ডাটা (পুরনো বা অন্য কোনো তারিখের ডাটা দেখাবে না)
+            const todayOnly = bookingRecords.filter(b => b && b.date === todayStr);
+            const doneCount = todayOnly.filter(b => (b.status || '').includes("সম্পন্ন")).length;
+            const pendingCount = todayOnly.length - doneCount;
+
+            if (titleEl) titleEl.textContent = `আজকের বুকিং (${todayStr})`;
+            if (countEl) countEl.textContent = `${toBengaliNumber(todayOnly.length)} জন`;
+            if (statusSumEl) statusSumEl.textContent = `সম্পন্ন: ${toBengaliNumber(doneCount)} • বাকি: ${toBengaliNumber(pendingCount)}`;
+
+            if (todayOnly.length === 0) {
+                tbodyEl.innerHTML = `<tr><td colspan="4" class="text-center py-10 px-4 text-xs sm:text-sm text-slate-700 font-bold">আজকে (${todayStr}) এখনো কোনো বুকিং নেই। পুরনো ডাটা দেখতে "ডেট ওয়াইজ হিস্ট্রি" অপশনে যান।</td></tr>`;
+                return;
+            }
+
+            tbodyEl.innerHTML = todayOnly.map((b, idx) => {
+                const isDone = (b.status || '').includes("সম্পন্ন");
+                return `
+                    <tr class="border-b border-slate-200 hover:bg-slate-50 ${isDone ? 'bg-emerald-50/40' : ''}">
+                        <td class="p-3 text-center font-extrabold text-cyan-950">${toBengaliNumber(idx + 1)}</td>
+                        <td class="p-3 font-bold text-slate-950">${escapeHTML(b.name || '—')}</td>
+                        <td class="p-3 text-slate-900 font-semibold whitespace-nowrap">${escapeHTML(b.slot || '—')}</td>
+                        <td class="p-3 text-right whitespace-nowrap">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full font-bold text-xs ${isDone ? 'bg-emerald-100 text-emerald-950 border border-emerald-400' : 'bg-amber-100 text-amber-950 border border-amber-400'}">
+                                <i class="fas ${isDone ? 'fa-circle-check text-emerald-700' : 'fa-clock text-amber-700'}"></i>
+                                ${isDone ? 'সম্পন্ন হয়েছে' : 'সম্পন্ন হয়নি'}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        /* ==================== নতুন ডেট ওয়াইজ হিস্ট্রি মডাল (সকল তারিখের ইতিহাস) ==================== */
+        function openDateWiseHistoryModal() {
+            document.getElementById('datewise-history-modal').classList.remove('hidden');
+            renderDateWiseHistoryModal();
+        }
+        function closeDateWiseHistoryModal() {
+            document.getElementById('datewise-history-modal').classList.add('hidden');
+        }
+        function selectHistoryDate(dateStr) {
+            selectedHistoryDate = dateStr;
+            renderDateWiseHistoryModal();
+        }
+        function renderDateWiseHistoryModal() {
+            const todayStr = getLocalYYYYMMDD(new Date());
+            const sidebarEl = document.getElementById('history-datewise-sidebar');
+            const tbodyEl = document.getElementById('history-details-tbody');
+            const titleEl = document.getElementById('history-selected-date-label');
+            const countEl = document.getElementById('history-selected-count-badge');
+            const statusSumEl = document.getElementById('history-selected-status-summary');
             if (!sidebarEl || !tbodyEl) return;
 
-            // শুধুমাত্র আজকের এবং আগামী তারিখের রিসেন্ট ডাটা (আগের/পুরনো ডাটা বাদ)
-            const recentOnly = bookingRecords.filter(b => b && b.date && b.date >= todayStr);
+            const dateStats = {};
+            bookingRecords.forEach(b => {
+                if (!b || !b.date) return;
+                if (!dateStats[b.date]) dateStats[b.date] = { total: 0, done: 0 };
+                dateStats[b.date].total += 1;
+                if ((b.status || '').includes("সম্পন্ন")) dateStats[b.date].done += 1;
+            });
 
-            const dateCounts = {};
-            recentOnly.forEach(b => { dateCounts[b.date] = (dateCounts[b.date] || 0) + 1; });
-            if (!dateCounts[todayStr]) dateCounts[todayStr] = 0;
+            // সর্বশেষ তারিখ উপরে দেখাবে
+            const sortedDates = Object.keys(dateStats).sort((a, b) => b.localeCompare(a));
+            if (sortedDates.length === 0) {
+                sidebarEl.innerHTML = `<p class="text-xs text-slate-600 font-semibold p-2">কোনো হিস্ট্রি ডাটা পাওয়া যায়নি।</p>`;
+                tbodyEl.innerHTML = `<tr><td colspan="4" class="text-center py-10 px-4 text-xs sm:text-sm text-slate-700 font-bold">এখনো কোনো বুকিং হিস্ট্রি নেই।</td></tr>`;
+                if (titleEl) titleEl.textContent = "কোনো ডাটা নেই";
+                if (countEl) countEl.textContent = "০ জন";
+                if (statusSumEl) statusSumEl.textContent = "সম্পন্ন: ০ • বাকি: ০";
+                return;
+            }
 
-            const sortedDates = Object.keys(dateCounts).sort();
-            if (!selectedRecentDate || selectedRecentDate < todayStr) selectedRecentDate = todayStr;
+            if (!selectedHistoryDate || !dateStats[selectedHistoryDate]) {
+                selectedHistoryDate = sortedDates[0];
+            }
 
             sidebarEl.innerHTML = sortedDates.map(d => {
-                const isActive = (d === selectedRecentDate);
+                const isActive = (d === selectedHistoryDate);
                 const label = (d === todayStr) ? `আজ (${d})` : d;
+                const st = dateStats[d];
+                const pending = st.total - st.done;
                 return `
-                    <button type="button" onclick="selectRecentDate('${escapeHTML(d)}')" class="w-full text-left px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-between transition cursor-pointer ${isActive ? 'bg-cyan-900 text-white border-cyan-900 shadow-xs' : 'bg-white text-slate-900 border-slate-300 hover:bg-cyan-50'}">
-                        <span>📅 ${escapeHTML(label)}</span>
-                        <span class="px-2 py-0.5 rounded-full text-xs ${isActive ? 'bg-white text-cyan-950' : 'bg-slate-200 text-slate-900'}">${toBengaliNumber(dateCounts[d])}</span>
+                    <button type="button" onclick="selectHistoryDate('${escapeHTML(d)}')" class="w-full text-left px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex flex-col gap-1 transition cursor-pointer ${isActive ? 'bg-indigo-900 text-white border-indigo-900 shadow-xs' : 'bg-white text-slate-900 border-slate-300 hover:bg-indigo-50'}">
+                        <div class="flex items-center justify-between w-full">
+                            <span>📅 ${escapeHTML(label)}</span>
+                            <span class="px-2 py-0.5 rounded-full text-xs ${isActive ? 'bg-white text-indigo-950' : 'bg-slate-200 text-slate-900'}">${toBengaliNumber(st.total)}</span>
+                        </div>
+                        <div class="flex items-center gap-2 text-[11px] font-semibold ${isActive ? 'text-indigo-100' : 'text-slate-700'}">
+                            <span>✅ সম্পন্ন: ${toBengaliNumber(st.done)}</span>
+                            <span>•</span>
+                            <span>⏳ বাকি: ${toBengaliNumber(pending)}</span>
+                        </div>
                     </button>
                 `;
             }).join('');
 
-            const filtered = recentOnly.filter(b => b.date === selectedRecentDate);
-            titleEl.textContent = selectedRecentDate === todayStr ? `আজকের রিসেন্ট বুকিং (${selectedRecentDate})` : `${selectedRecentDate} তারিখের বুকিং`;
-            countEl.textContent = `${toBengaliNumber(filtered.length)} জন`;
+            const filtered = bookingRecords.filter(b => b && b.date === selectedHistoryDate);
+            const doneCount = filtered.filter(b => (b.status || '').includes("সম্পন্ন")).length;
+            const pendingCount = filtered.length - doneCount;
 
-            if (filtered.length === 0) {
-                tbodyEl.innerHTML = `<tr><td colspan="3" class="text-center py-10 px-4 text-xs sm:text-sm text-slate-700 font-bold">এই তারিখে কোনো রিসেন্ট বুকিং নেই (আগের পুরনো ডাটা লুকানো আছে)।</td></tr>`;
-                return;
-            }
+            if (titleEl) titleEl.textContent = selectedHistoryDate === todayStr ? `আজকের বুকিং (${selectedHistoryDate})` : `${selectedHistoryDate} তারিখের হিস্ট্রি`;
+            if (countEl) countEl.textContent = `${toBengaliNumber(filtered.length)} জন`;
+            if (statusSumEl) statusSumEl.textContent = `সম্পন্ন: ${toBengaliNumber(doneCount)} • বাকি: ${toBengaliNumber(pendingCount)}`;
 
-            tbodyEl.innerHTML = filtered.map(b => {
+            tbodyEl.innerHTML = filtered.map((b, idx) => {
                 const isDone = (b.status || '').includes("সম্পন্ন");
                 return `
                     <tr class="border-b border-slate-200 hover:bg-slate-50 ${isDone ? 'bg-emerald-50/40' : ''}">
+                        <td class="p-3 text-center font-extrabold text-indigo-950">${toBengaliNumber(idx + 1)}</td>
                         <td class="p-3 font-bold text-slate-950">${escapeHTML(b.name || '—')}</td>
                         <td class="p-3 text-slate-900 font-semibold whitespace-nowrap">${escapeHTML(b.slot || '—')}</td>
                         <td class="p-3 text-right whitespace-nowrap">
@@ -2032,22 +2128,65 @@
 
                 unsubConfig = onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'portalConfig'), (snap) => {
                     if (snap.exists()) { portalConfig = { ...defaultPortalConfig, ...snap.data() }; saveLocalCache(); renderPortal(); updateSlotAvailability(); }
+                }, (err) => {
+                    console.error("Config sync error:", err);
+                    updateCloudBadge('offline');
                 });
                 unsubVault = onSnapshot(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'privateFileVault'), (snap) => {
                     if (snap.exists()) { fileVaultState = { ...defaultFileVaultState, ...snap.data() }; saveVaultCache(); if (isVaultUnlocked) renderVaultFilesList(); }
+                }, (err) => {
+                    console.error("Vault sync error:", err);
                 });
                 unsubBookings = onSnapshot(collection(db, 'artifacts', appId, 'public', 'data', 'bookings'), (snapshot) => {
                     const merged = new Map();
+                    // ক্লাউডের ডাটার সাথে লোকাল পেন্ডিং ডাটা মার্জ করা হচ্ছে যাতে কোনো বুকিং হারিয়ে না যায়
                     snapshot.forEach(d => { const data = d.data(); if (data?.token && !deletedBookingTokensSet.has(data.token)) merged.set(data.token, data); });
+                    pendingBookingsMap.forEach((data, token) => { if (!deletedBookingTokensSet.has(token) && !merged.has(token)) merged.set(token, data); });
                     bookingRecords = cleanOldBookings(Array.from(merged.values())).sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
                     saveLocalCache(); updateSlotAvailability();
                     if (isAdminAuthenticated) { renderBookingList(); renderAdminAnalyticsSummary(); }
                     if (!document.getElementById('recent-details-modal')?.classList.contains('hidden')) renderRecentDetailsModal();
+                    if (!document.getElementById('datewise-history-modal')?.classList.contains('hidden')) renderDateWiseHistoryModal();
+                }, (err) => {
+                    console.error("Bookings real-time sync error:", err);
+                    updateCloudBadge('offline');
+                    showToast("⚠️ ক্লাউড সিঙ্ক এরর: Firebase Rules বা ইন্টারনেট চেক করুন।");
                 });
-            } catch (e) { updateCloudBadge('offline'); }
+            } catch (e) {
+                console.error("Cloud init error:", e);
+                updateCloudBadge('offline');
+            }
         }
-        async function persistConfig() { saveLocalCache(); if (isCloudReady && db && currentUser) try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'portalConfig'), portalConfig, { merge: true }); } catch (e) {} }
-        async function saveBookingToCloud(obj) { saveLocalCache(); if (isCloudReady && db && currentUser) try { await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bookings', obj.token), obj, { merge: true }); } catch (e) {} }
+        async function persistConfig() {
+            saveLocalCache();
+            if (isCloudReady && db && currentUser) {
+                try {
+                    updateCloudBadge('syncing');
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'portalConfig'), portalConfig, { merge: true });
+                    updateCloudBadge('connected');
+                } catch (e) {
+                    console.error("Config save error:", e);
+                    updateCloudBadge('offline');
+                    showToast("⚠️ সেটিংস ক্লাউডে সেভ হয়নি! Firebase Rules চেক করুন।");
+                }
+            }
+        }
+        async function saveBookingToCloud(obj) {
+            pendingBookingsMap.set(obj.token, obj);
+            saveLocalCache();
+            if (isCloudReady && db && currentUser) {
+                try {
+                    updateCloudBadge('syncing');
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bookings', obj.token), obj, { merge: true });
+                    pendingBookingsMap.delete(obj.token);
+                    updateCloudBadge('connected');
+                } catch (e) {
+                    console.error("Booking save error:", e);
+                    updateCloudBadge('offline');
+                    showToast("⚠️ বুকিং ক্লাউডে সেভ হয়নি! (লোকালি সেভ আছে)");
+                }
+            }
+        }
 
         const govtHolidays2026 = ["2026-01-23", "2026-01-26", "2026-03-04", "2026-04-14", "2026-04-15", "2026-05-01", "2026-08-15", "2026-10-02", "2026-10-19", "2026-10-20", "2026-10-21", "2026-11-08", "2026-12-25"];
         let toastTimer = null;
@@ -2226,13 +2365,14 @@
 
             const filtered = validBookings.filter(b => (!filterDate || b.date === filterDate) && (!query || (b.name || '').toLowerCase().includes(query) || (b.token || '').toLowerCase().includes(query) || (b.phone || '').toLowerCase().includes(query)));
             if (filtered.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="11" class="text-center py-8 text-sm font-bold text-slate-700">কোনো বুকিং পাওয়া যায়নি।</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="12" class="text-center py-8 text-sm font-bold text-slate-700">কোনো বুকিং পাওয়া যায়নি।</td></tr>`;
                 return;
             }
-            tbody.innerHTML = filtered.map(b => {
+            tbody.innerHTML = filtered.map((b, idx) => {
                 const isDone = (b.status || '').includes("সম্পন্ন");
                 return `
                     <tr class="border-b border-slate-200 hover:bg-slate-50 ${isDone ? 'bg-emerald-50/50' : ''}">
+                        <td class="p-3 text-center font-extrabold text-teal-950 bg-teal-50/40">${toBengaliNumber(idx + 1)}</td>
                         <td class="p-3 font-extrabold text-slate-950 whitespace-nowrap bg-teal-50/40">${escapeHTML(b.name || '—')}</td>
                         <td class="p-3 font-bold text-teal-950 whitespace-nowrap bg-teal-50/40">${escapeHTML(b.date)}<br><span class="text-xs text-slate-800">${escapeHTML(b.slot)}</span></td>
                         <td class="p-3 whitespace-nowrap bg-teal-50/40">
@@ -2260,6 +2400,7 @@
             bookingRecords[idx].status = (bookingRecords[idx].status || '').includes("সম্পন্ন") ? "অপেক্ষমান (Pending)" : "সম্পন্ন (Completed)";
             renderBookingList();
             if (!document.getElementById('recent-details-modal')?.classList.contains('hidden')) renderRecentDetailsModal();
+            if (!document.getElementById('datewise-history-modal')?.classList.contains('hidden')) renderDateWiseHistoryModal();
             await saveBookingToCloud(bookingRecords[idx]);
         }
         async function deleteBookingRecordByToken(token) {
@@ -2341,7 +2482,10 @@
             exportAllDataBackup, importAllDataBackup, downloadChecklistPDF, exportBookingsToCSV,
             openFileVaultModal, closeFileVaultModal, lockFileVaultSession, verifyFileVaultPin, openVaultForgotBox,
             backToVaultLogin, resetVaultForgottenPassword, saveFileVaultSecuritySettings, addFileToVault,
-            downloadVaultFile, deleteVaultFile, openRecentDetailsModal, closeRecentDetailsModal, selectRecentDate,
+            downloadVaultFile, deleteVaultFile, openRecentDetailsModal, closeRecentDetailsModal,
+            openDateWiseHistoryModal, closeDateWiseHistoryModal, selectHistoryDate,
+            toggleFieldOptionsInput, addCustomBookingField, deleteCustomBookingField,
+            deleteStandardBookingField, restoreStandardBookingField, restoreAllStandardFields,
             openTrackSlipModal, closeTrackSlipModal, searchBookingStatusAndSlip, openLiveCalendarModal, closeLiveCalendarModal,
             openFaqModal, closeFaqModal, openPublicFormsModal, closePublicFormsModal
         });
