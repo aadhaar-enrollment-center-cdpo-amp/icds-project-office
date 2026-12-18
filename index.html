@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -1493,6 +1493,24 @@
             setTxt('cat-label-name', t.catName);
             setTxt('cat-label-dob', t.catDob);
             setTxt('cat-label-gender', t.catGender);
+            setTxt('cat-label-address', t.catAddress);
+            setTxt('cat-label-biometric', t.catBiometric);
+            setTxt('cat-label-mobile', t.catMobile);
+            setTxt('cat-label-email', t.catEmail);
+            setTxt('cat-label-child', t.catChild);
+            setTxt('cat-label-youth5to18', t.catYouth5to18);
+            setTxt('back-home-btn-text', t.backHomeBtn);
+            setTxt('booking-form-heading', t.bookingFormHeading);
+            setTxt('btn-manage-fields-text', t.btnManageFields);
+            setTxt('btn-edit-booking-info-text', t.btnEditBookingInfo);
+            setTxt('label-select-service', t.labelSelectService);
+            setTxt('label-select-date', t.labelSelectDate);
+            setTxt('submit-booking-btn-text', t.submitBookingBtn);
+            setTxt('footer-wa-prefix', t.footerWaPrefix);
+            setTxt('footer-wa-suffix', t.footerWaSuffix);
+            setTxt('youth-popup-confirm-btn', t.popupConfirmBtn);
+        }
+
         /* ==================== সম্পূর্ণ স্বতন্ত্র ফাইল লকার লজিক (১০ GB IndexedDB + ক্লাউড) ==================== */
         const MAX_VAULT_QUOTA_BYTES = 10 * 1024 * 1024 * 1024; // 10 GB
 
@@ -2271,14 +2289,6 @@
         }
 
         /* ==================== সম্পূর্ণ স্বতন্ত্র ফাইল লকার লজিক ==================== */
-        function updateVaultBadge() {
-            const badge = document.getElementById('vault-badge-count');
-            const totalEl = document.getElementById('vault-files-total');
-            const count = Array.isArray(fileVaultState.lockedFiles) ? fileVaultState.lockedFiles.length : 0;
-            if (badge) badge.textContent = toBengaliNumber(count);
-            if (totalEl) totalEl.textContent = toBengaliNumber(count);
-        }
-
         function saveVaultCache() {
             try {
                 localStorage.setItem(LOCAL_VAULT_KEY, JSON.stringify(fileVaultState));
