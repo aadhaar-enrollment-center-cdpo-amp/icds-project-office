@@ -1,4 +1,4 @@
-```html
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -1302,8 +1302,8 @@
         const LOCAL_CFG_KEY = 'cdpo_amarpur_portal_v26';
         const LOCAL_BOOKINGS_KEY = 'cdpo_amarpur_bookings_v26';
         const LOCAL_VAULT_KEY = 'cdpo_amarpur_file_vault_v26';
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'cdpo-amarpur-portal';
-
+        // সব ডিভাইসে (মোবাইল ও কম্পিউটার) একই ডাটা সিঙ্ক করার জন্য ফিক্সড ক্লাউড আইডি
+        const appId = 'cdpo-amarpur-portal';
         let currentPortalLang = 'bn';
         const portalI18n = {
             bn: {
@@ -2785,6 +2785,7 @@
                     const cloudTokens = new Set();
                     const mergedMap = new Map();
 
+                    // ক্লাউড থেকে আসা প্রতিটি বুকিং রিয়েল-টাইমে যোগ করা
                     snapshot.forEach((docSnap) => {
                         const data = docSnap.data();
                         if (data && data.token && !deletedBookingTokensSet.has(data.token)) {
@@ -2793,6 +2794,7 @@
                         }
                     });
 
+                    // লোকাল পেন্ডিং বুকিং থাকলে সেগুলোও মার্জ করা
                     pendingBookingsMap.forEach((bItem, tok) => {
                         if (bItem && tok && !deletedBookingTokensSet.has(tok) && !cloudTokens.has(tok)) {
                             mergedMap.set(tok, bItem);
@@ -2810,6 +2812,13 @@
                     bookingRecords = allRecords;
                     saveLocalCache();
                     updateSlotAvailability();
+
+                    // রিসেন্ট ডিটেইলস মডাল খোলা থাকলে সেটিও সাথে সাথে আপডেট হবে
+                    const recentModal = document.getElementById('recent-details-modal');
+                    if (recentModal && !recentModal.classList.contains('hidden')) {
+                        renderRecentDetailsView();
+                    }
+
                     if (isAdminAuthenticated) {
                         renderBookingList();
                         renderAdminAnalyticsSummary();
