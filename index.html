@@ -791,7 +791,7 @@
                         <table class="w-full text-left border-collapse text-xs sm:text-sm">
                             <thead>
                                 <tr class="bg-slate-200 text-slate-950 border-b border-slate-300 font-bold whitespace-nowrap">
-                                    <th class="p-3">ক্রমিক নং</th>
+                                    <th class="p-3">সিরিয়াল নাম্বার</th>
                                     <th class="p-3">ব্যক্তির নাম</th>
                                     <th class="p-3">সময় ও তারিখ</th>
                                     <th class="p-3">আপডেট স্ট্যাটাস</th>
@@ -1263,12 +1263,12 @@
                     <div id="recent-datewise-sidebar" class="space-y-1.5 max-h-64 md:max-h-96 overflow-y-auto"></div>
                 </div>
 
-                <!-- ডানদিকে বুকিং তালিকা (প্রথমে নাম, তারপর সময়, তারপর স্ট্যাটাস) -->
+                <!-- ডানদিকে বুকিং তালিকা (প্রথমে সিরিয়াল নাম্বার, তারপর নাম, তারপর সময়, তারপর স্ট্যাটাস) -->
                 <div class="flex-1 overflow-x-auto border border-slate-300 rounded-2xl bg-white shadow-2xs">
                     <table class="w-full text-left border-collapse text-xs sm:text-sm">
                         <thead>
                             <tr class="bg-teal-900 text-white border-b border-teal-950 font-bold whitespace-nowrap">
-                                <th class="p-3">ক্রমিক নং</th>
+                                <th class="p-3">সিরিয়াল নাম্বার</th>
                                 <th class="p-3">ব্যক্তির নাম</th>
                                 <th class="p-3">সময় ও তারিখ</th>
                                 <th class="p-3">আপডেট স্ট্যাটাস</th>
@@ -2648,12 +2648,15 @@
             } catch (e) {}
         }
 
-        function updateCloudBadge(status) {
+        function updateCloudBadge(status, errText = "") {
             const badge = document.getElementById('cloud-sync-badge');
             if (!badge) return;
             if (status === 'connected') {
                 badge.className = "inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-950 border border-emerald-400";
                 badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-700"></span> অনলাইন সিঙ্ক চালু`;
+            } else if (status === 'offline') {
+                badge.className = "inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-950 border border-rose-400";
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-600"></span> সিঙ্ক এরর ${errText ? '(' + escapeHTML(errText) + ')' : ''}`;
             } else {
                 badge.className = "inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-950 border border-teal-400";
                 badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-700 animate-ping"></span> অনলাইন সিঙ্ক হচ্ছে...`;
@@ -2804,6 +2807,7 @@
                     let allRecords = Array.from(mergedMap.values());
                     allRecords = cleanOldBookings(allRecords);
 
+                    // বুকিং তারিখের ক্রম অনুযায়ী সাজানো (নতুন/সাম্প্রতিক বুকিং ওপরে)
                     allRecords.sort((a, b) => {
                         if (a.date !== b.date) return (b.date || '').localeCompare(a.date || '');
                         return (b.createdAt || 0) - (a.createdAt || 0);
@@ -2818,6 +2822,11 @@
                     if (recentModal && !recentModal.classList.contains('hidden')) {
                         renderRecentDetailsView();
                     }
+                    // বুকিং স্ট্যাটাস ট্র্যাকার খোলা থাকলে সেটিও সিঙ্ক হবে
+                    const trackModal = document.getElementById('track-slip-modal');
+                    if (trackModal && !trackModal.classList.contains('hidden')) {
+                        searchBookingStatusAndSlip();
+                    }
 
                     if (isAdminAuthenticated) {
                         renderBookingList();
@@ -2826,11 +2835,11 @@
                     updateCloudBadge('connected');
                 }, (err) => {
                     console.error("Bookings snapshot error:", err);
-                    updateCloudBadge('offline');
+                    updateCloudBadge('offline', err?.code || 'permission-denied');
                 });
             } catch (e) {
                 console.error("Cloud storage init failed:", e);
-                updateCloudBadge('offline');
+                updateCloudBadge('offline', e?.code || 'auth-failed');
             }
         }
 
@@ -3479,7 +3488,16 @@
             };
 
             bookingRecords.unshift(newBooking);
+            bookingRecords = cleanOldBookings(bookingRecords);
             updateSlotAvailability();
+            const recentModal = document.getElementById('recent-details-modal');
+            if (recentModal && !recentModal.classList.contains('hidden')) {
+                renderRecentDetailsView();
+            }
+            if (isAdminAuthenticated) {
+                renderBookingList();
+                renderAdminAnalyticsSummary();
+            }
             await saveBookingToCloud(newBooking);
 
             const rowName = document.getElementById('slip-row-name');
@@ -4296,8 +4314,9 @@
                 showToast("⚠️ এক্সপোর্ট করার মতো কোনো বুকিং ডাটা নেই।");
                 return;
             }
-            const headers = ["টোকেন নম্বর", "আবেদনকারীর নাম", "পিতা/স্বামী/মাতার নাম", "আধার নম্বর", "মোবাইল নম্বর", "ঠিকানা", "সেবার ধরন", "নির্ধারিত চার্জ", "তারিখ", "সময় স্লট", "স্ট্যাটাস"];
-            const rows = bookingRecords.map(b => [
+            const headers = ["সিরিয়াল নাম্বার", "টোকেন নম্বর", "আবেদনকারীর নাম", "পিতা/স্বামী/মাতার নাম", "আধার নম্বর", "মোবাইল নম্বর", "ঠিকানা", "সেবার ধরন", "নির্ধারিত চার্জ", "তারিখ", "সময় স্লট", "স্ট্যাটাস"];
+            const rows = bookingRecords.map((b, idx) => [
+                idx + 1,
                 b.token || "",
                 b.name || "",
                 b.parentGuardianName || "",
