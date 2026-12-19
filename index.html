@@ -1909,28 +1909,30 @@
                 const isChecked = selectedServiceKeys.includes(k);
                 const shortTitle = item.title.replace(/^\d+\.\s*/, '').split('—')[0].trim();
                 return `
-                    <label class="flex items-start gap-2.5 p-3 rounded-xl border-2 cursor-pointer transition ${isChecked ? 'bg-teal-100 border-teal-800' : 'bg-white border-slate-300 hover:bg-slate-100'}">
-                        <input type="checkbox" value="${escapeHTML(k)}" ${isChecked ? 'checked' : ''} onchange="toggleBookingServiceKey('${escapeHTML(k)}', this)" class="w-4 h-4 mt-1 accent-teal-900 shrink-0 cursor-pointer">
+                    <button type="button" onclick="toggleBookingServiceKey('${escapeHTML(k)}')" aria-pressed="${isChecked}" class="w-full text-left flex items-start gap-2.5 p-3 rounded-xl border-2 cursor-pointer transition ${isChecked ? 'bg-teal-100 border-teal-800 shadow-xs' : 'bg-white border-slate-300 hover:bg-slate-100'}">
+                        <span class="w-5 h-5 mt-0.5 rounded-md border-2 flex items-center justify-center shrink-0 transition ${isChecked ? 'bg-teal-900 border-teal-900 text-white' : 'bg-white border-slate-400 text-transparent'}">
+                            <i class="fas fa-check text-[11px]"></i>
+                        </span>
                         <div class="min-w-0 flex-1">
                             <div class="text-xs sm:text-sm font-bold text-slate-950 leading-snug">${escapeHTML(shortTitle)}</div>
                             <div class="text-[11px] font-extrabold ${feeNum === 0 ? 'text-emerald-900' : 'text-teal-950'} mt-0.5">${escapeHTML(feeLabel)}</div>
                         </div>
-                    </label>
+                    </button>
                 `;
             }).join('');
             updateMultiServiceFeeSummaryAndDocs();
         }
 
-        function toggleBookingServiceKey(key, checkboxEl) {
-            if (checkboxEl.checked) {
+        function toggleBookingServiceKey(key) {
+            const idx = selectedServiceKeys.indexOf(key);
+            if (idx > -1) {
+                selectedServiceKeys.splice(idx, 1);
+            } else {
                 if (selectedServiceKeys.length >= 3) {
-                    checkboxEl.checked = false;
                     showToast("⚠️ সর্বোচ্চ ৩টি আপডেট একসাথে সিলেক্ট করা যাবে!");
                     return;
                 }
-                if (!selectedServiceKeys.includes(key)) selectedServiceKeys.push(key);
-            } else {
-                selectedServiceKeys = selectedServiceKeys.filter(k => k !== key);
+                selectedServiceKeys.push(key);
             }
             renderMultiServiceCheckboxes();
             syncAadhaarInputsWithService();
