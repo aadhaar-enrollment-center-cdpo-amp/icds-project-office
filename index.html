@@ -2074,7 +2074,9 @@
             if (!grid) return;
             const t = portalI18n[currentPortalLang] || portalI18n.bn;
             const docsData = portalConfig.uidaiDocsData || defaultUidaiDocsData;
-            const keys = Object.keys(docsData);
+            const orderedBaseKeys = ['name', 'dob', 'gender', 'address', 'biometric', 'mobile', 'email', 'child', 'youth5to18'];
+            const extraKeys = Object.keys(docsData).filter(k => !orderedBaseKeys.includes(k));
+            const keys = [...orderedBaseKeys.filter(k => docsData[k]), ...extraKeys];
 
             const hasChildSelected = isChildEnrollmentKey(selectedServiceKeys[0]) || selectedServiceKeys.some(k => isChildEnrollmentKey(k));
             if (hasChildSelected && !isChildEnrollmentKey(selectedServiceKeys[0])) {
@@ -2093,13 +2095,14 @@
             grid.innerHTML = slots.map(slot => {
                 const currentVal = selectedServiceKeys[slot.idx] || '';
                 const isDisabled = hasChildSelected && slot.idx > 0;
-                const optionsHtml = keys.map(k => {
+                const optionsHtml = keys.map((k, optIdx) => {
                     const item = docsData[k];
                     const feeNum = parseFeeAmount(item.fee, k);
                     const feeLabel = feeNum === 0 ? (currentPortalLang === 'en' ? '₹0' : '₹০') : (currentPortalLang === 'en' ? `₹${feeNum}` : `₹${toBengaliNumber(feeNum)}`);
-                    const shortTitle = item.title.replace(/^\d+\.\s*/, '').split('—')[0].trim();
+                    const cleanTitle = (item.title || '').replace(/^[\d০-৯]+\.\s*/, '').split('—')[0].trim();
+                    const serialNum = currentPortalLang === 'en' ? `${optIdx + 1}` : toBengaliNumber(optIdx + 1);
                     const selectedAttr = currentVal === k ? 'selected' : '';
-                    return `<option value="${escapeHTML(k)}" ${selectedAttr}>${escapeHTML(shortTitle)} (${escapeHTML(feeLabel)})</option>`;
+                    return `<option value="${escapeHTML(k)}" ${selectedAttr}>${serialNum}. ${escapeHTML(cleanTitle)} (${escapeHTML(feeLabel)})</option>`;
                 }).join('');
 
                 return `
