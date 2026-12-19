@@ -109,7 +109,7 @@
                         </button>
                         <div class="border-t border-slate-200 my-1"></div>
                         <button type="button" onclick="openTrackSlipModal(); closeThreeDotMenu()" class="w-full text-left px-4 py-3 hover:bg-teal-50 flex items-center gap-3 text-teal-950 font-bold cursor-pointer">
-                            <i class="fas fa-search-location text-teal-800 w-4"></i> <span>বুকিং স্ট্যাটাস ও স্লিপ ডাউনলোড</span>
+                            <i class="fas fa-search-location text-teal-800 w-4"></i> <span>বুকিং স্ট্যাটাস ও অ্যাপয়েন্টমেন্ট স্লিপ ডাউনলোড</span>
                         </button>
                         <button type="button" onclick="openLiveCalendarModal(); closeThreeDotMenu()" class="w-full text-left px-4 py-3 hover:bg-emerald-50 flex items-center gap-3 text-emerald-950 font-bold cursor-pointer">
                             <i class="fas fa-calendar-days text-emerald-800 w-4"></i> <span>লাইভ স্লট ক্যালেন্ডার প্রিভিউ</span>
@@ -200,6 +200,10 @@
                         <button type="button" onclick="switchView('booking')" class="bg-white text-teal-950 hover:bg-teal-50 font-extrabold px-6 py-3.5 rounded-2xl shadow-sm transition flex items-center justify-center gap-2 text-sm sm:text-base cursor-pointer">
                             <i class="fas fa-calendar-check text-teal-900"></i>
                             <span id="hero-book-btn-text">অ্যাপয়েন্টমেন্ট বুক করুন</span>
+                        </button>
+                        <button type="button" onclick="openTrackSlipModal()" class="bg-teal-100 hover:bg-teal-200 text-teal-950 border border-teal-400 font-extrabold px-6 py-3.5 rounded-2xl transition flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer shadow-xs">
+                            <i class="fas fa-search-location text-teal-900"></i>
+                            <span>বুকিং স্ট্যাটাস ও অ্যাপয়েন্টমেন্ট স্লিপ ডাউনলোড</span>
                         </button>
                         <button type="button" onclick="openFileVaultModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-2xl transition flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer shadow-xs">
                             <i class="fas fa-vault text-amber-950"></i>
@@ -682,7 +686,7 @@
         <div class="bg-[#ffffff] rounded-3xl max-w-6xl w-full p-6 shadow-2xl border-2 border-slate-300 space-y-5 max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between border-b border-slate-200 pb-3">
                 <h3 class="text-lg font-bold text-slate-950 flex items-center gap-2">
-                    <i class="fas fa-gear text-teal-900"></i> অ্যাডমিন ও সেটিংস প্যানেল (Cloud Synced)
+                    <i class="fas fa-search-location text-teal-900"></i> বুকিং স্ট্যাটাস ও অ্যাপয়েন্টমেন্ট স্লিপ ডাউনলোড
                 </h3>
                 <div class="flex items-center gap-2">
                     <button type="button" id="admin-logout-btn" onclick="lockAdminSession()" class="hidden text-xs font-bold bg-rose-100 hover:bg-rose-200 text-rose-950 border border-rose-300 px-3 py-2 rounded-xl transition cursor-pointer">
