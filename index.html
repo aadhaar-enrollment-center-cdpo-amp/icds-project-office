@@ -1151,15 +1151,21 @@
             </div>
             <div class="space-y-3">
                 <div class="bg-teal-50 border border-teal-300 rounded-xl p-3 text-xs text-slate-900 font-semibold">
-                    • শুধুমাত্র আপনার <strong>আধার নম্বর (Aadhaar Number)</strong> অথবা <strong>টোকেন নম্বর (যেমন: AMP-101)</strong> দিয়ে সার্চ করে আপনার অ্যাপয়েন্টমেন্টটি এডিট, ক্যানসেল অথবা নতুন PDF স্লিপ ডাউনলোড করতে পারবেন।
+                    • আপনার <strong>আধার নম্বর (Aadhaar Number)</strong> এবং <strong>অ্যাপয়েন্টমেন্টের তারিখ (Date)</strong> সিলেক্ট করে সার্চ করুন। এরপর আপনার অ্যাপয়েন্টমেন্টটি এডিট, ক্যানসেল অথবা নতুন PDF স্লিপ ডাউনলোড করতে পারবেন।
                 </div>
-                <label class="block text-xs sm:text-sm font-bold text-slate-950">আপনার আধার নম্বর অথবা টোকেন নম্বর (যেমন: AMP-101) লিখুন *</label>
-                <div class="flex flex-col sm:flex-row gap-2">
-                    <input type="text" id="track-query-input" onkeydown="if(event.key==='Enter') searchBookingStatusAndSlip()" placeholder="আধার নম্বর অথবা টোকেন নম্বর লিখুন..." class="flex-1 px-4 py-3 rounded-xl border border-slate-400 text-sm outline-none">
-                    <button type="button" onclick="searchBookingStatusAndSlip()" class="bg-teal-900 hover:bg-teal-950 text-white font-bold px-5 py-3 rounded-xl text-sm cursor-pointer shrink-0">
-                        <i class="fas fa-search mr-1"></i> খুঁজুন
-                    </button>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="track-query-input" class="block text-xs sm:text-sm font-bold text-slate-950 mb-1">আধার নম্বর (Aadhaar Number) *</label>
+                        <input type="text" id="track-query-input" inputmode="numeric" maxlength="12" onkeydown="if(event.key==='Enter') searchBookingStatusAndSlip()" placeholder="১২ সংখ্যার আধার নম্বর লিখুন..." class="w-full px-4 py-3 rounded-xl border border-slate-400 text-sm font-bold tracking-wider outline-none">
+                    </div>
+                    <div>
+                        <label for="track-date-input" class="block text-xs sm:text-sm font-bold text-slate-950 mb-1">অ্যাপয়েন্টমেন্টের তারিখ (Date) *</label>
+                        <input type="date" id="track-date-input" onchange="if(document.getElementById('track-query-input').value.trim()) searchBookingStatusAndSlip()" class="w-full px-4 py-3 rounded-xl border border-slate-400 text-sm outline-none bg-white">
+                    </div>
                 </div>
+                <button type="button" onclick="searchBookingStatusAndSlip()" class="w-full bg-teal-900 hover:bg-teal-950 text-white font-bold px-5 py-3 rounded-xl text-sm cursor-pointer">
+                    <i class="fas fa-search mr-1"></i> খুঁজুন
+                </button>
             </div>
             <div id="track-results-container" class="space-y-3"></div>
         </div>
@@ -2945,13 +2951,19 @@
             if (!badge) return;
             if (status === 'connected') {
                 badge.className = "inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-950 border border-emerald-400";
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-700"></span> ক্লাউড সিঙ্ক চালু`;
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-700"></span> রিয়েল-টাইম সিঙ্ক চালু`;
             } else if (status === 'syncing') {
                 badge.className = "inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-950 border border-teal-400";
                 badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-teal-700 animate-ping"></span> সিঙ্ক হচ্ছে...`;
             } else {
                 badge.className = "inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-400";
-                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-600"></span> লোকাল মোড`;
+                badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-600"></span> লোকাল মোড (পুনঃসংযোগ হচ্ছে...)`;
+            }
+        }
+
+        function ensureRealtimeConnection() {
+            if (navigator.onLine && (!isCloudReady || !db || !currentUser)) {
+                initCloudStorage();
             }
         }
 
@@ -2977,7 +2989,7 @@
                 updateCloudBadge('connected');
 
                 const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'portalConfig');
-                unsubConfig = onSnapshot(configDocRef, (snap) => {
+                unsubConfig = onSnapshot(configDocRef, { includeMetadataChanges: true }, (snap) => {
                     if (snap.exists()) {
                         portalConfig = { ...defaultPortalConfig, ...snap.data() };
                         saveLocalCache();
@@ -2985,10 +2997,11 @@
                         selectDocCategory(activeDocCatKey);
                         updateSlotAvailability();
                     }
+                    updateCloudBadge(snap.metadata.hasPendingWrites ? 'syncing' : 'connected');
                 }, (err) => console.error(err));
 
                 const vaultDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'privateFileVault');
-                unsubVault = onSnapshot(vaultDocRef, (snap) => {
+                unsubVault = onSnapshot(vaultDocRef, { includeMetadataChanges: true }, (snap) => {
                     if (snap.exists()) {
                         const vData = snap.data();
                         const localFilesMap = new Map((fileVaultState.lockedFiles || []).map(f => [f.id, f]));
@@ -2998,10 +3011,11 @@
                         saveVaultCache();
                         if (isVaultUnlocked) renderVaultFilesList();
                     }
+                    updateCloudBadge(snap.metadata.hasPendingWrites ? 'syncing' : 'connected');
                 }, (err) => console.error(err));
 
                 const bookingsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'bookings');
-                unsubBookings = onSnapshot(bookingsColRef, (snapshot) => {
+                unsubBookings = onSnapshot(bookingsColRef, { includeMetadataChanges: true }, (snapshot) => {
                     const mergedMap = new Map();
                     snapshot.forEach((docSnap) => {
                         const data = docSnap.data();
@@ -4189,29 +4203,33 @@
         /* ==================== Edit Appointment & Download Appointment Slip মডাল লজিক ==================== */
         function openTrackSlipModal() {
             document.getElementById('track-slip-modal').classList.remove('hidden');
+            const dInp = document.getElementById('track-date-input');
+            if (dInp && !dInp.value) dInp.value = getLocalYYYYMMDD(new Date());
             document.getElementById('track-query-input')?.focus();
         }
         function closeTrackSlipModal() { document.getElementById('track-slip-modal').classList.add('hidden'); }
 
         function searchBookingStatusAndSlip() {
             const rawQ = (document.getElementById('track-query-input')?.value || '').trim();
-            const q = rawQ.toLowerCase().replace(/^#/, '');
+            const selectedDate = (document.getElementById('track-date-input')?.value || '').trim();
             const qDigits = sanitizeDigitsOnly(rawQ, 12);
             const res = document.getElementById('track-results-container');
             if (!res) return;
-            if (!rawQ) { res.innerHTML = `<p class="text-xs sm:text-sm text-rose-900 font-bold bg-rose-50 border border-rose-300 p-3 rounded-xl">অনুগ্রহ করে আপনার আধার নম্বর অথবা টোকেন নম্বর লিখুন।</p>`; return; }
+            if (!qDigits || qDigits.length < 4) {
+                res.innerHTML = `<p class="text-xs sm:text-sm text-rose-900 font-bold bg-rose-50 border border-rose-300 p-3 rounded-xl">অনুগ্রহ করে আপনার আধার নম্বর লিখুন (টোকেন নম্বর দিয়ে সার্চ করা যাবে না)।</p>`;
+                return;
+            }
 
-            // শুধুমাত্র আধার নম্বর ও টোকেন নম্বর দিয়ে সার্চ
+            // শুধুমাত্র আধার নম্বর এবং তারিখ অনুযায়ী সার্চ (টোকেন নম্বর দিয়ে সার্চ হবে না)
             const matches = bookingRecords.filter(b => {
-                const recToken = String(b.token || '').toLowerCase().replace(/^#/, '');
                 const recAadhaar = sanitizeDigitsOnly(b.aadhaarNumber || b.idFull12 || '', 12);
-                const tokenMatch = q && recToken === q;
-                const aadhaarMatch = qDigits && qDigits.length >= 4 && recAadhaar === qDigits;
-                return tokenMatch || aadhaarMatch;
+                const aadhaarMatch = recAadhaar === qDigits;
+                const dateMatch = !selectedDate || b.date === selectedDate;
+                return aadhaarMatch && dateMatch;
             });
 
             if (matches.length === 0) {
-                res.innerHTML = `<p class="text-xs sm:text-sm text-amber-950 bg-amber-50 border border-amber-300 p-3.5 rounded-xl font-bold">এই আধার নম্বর বা টোকেন নম্বর দিয়ে কোনো অ্যাপয়েন্টমেন্ট পাওয়া যায়নি। সঠিক নম্বর দিয়ে পুনরায় চেষ্টা করুন।</p>`;
+                res.innerHTML = `<p class="text-xs sm:text-sm text-amber-950 bg-amber-50 border border-amber-300 p-3.5 rounded-xl font-bold">এই আধার নম্বর${selectedDate ? ` ও তারিখ (${escapeHTML(selectedDate)})` : ''} দিয়ে কোনো অ্যাপয়েন্টমেন্ট পাওয়া যায়নি। সঠিক আধার নম্বর ও তারিখ দিয়ে পুনরায় চেষ্টা করুন।</p>`;
                 return;
             }
 
@@ -4233,6 +4251,9 @@
                         <button type="button" onclick="openSlipFromTracker('${escapeHTML(b.token)}')" class="flex-1 min-w-[140px] bg-teal-900 hover:bg-teal-950 text-white px-3.5 py-2.5 rounded-xl text-xs font-bold cursor-pointer flex items-center justify-center gap-1.5">
                             <i class="fas fa-file-pdf"></i> PDF স্লিপ ডাউনলোড
                         </button>
+                        <button type="button" onclick="downloadSlipDirectlyFromTracker('${escapeHTML(b.token)}')" class="flex-1 min-w-[150px] bg-emerald-800 hover:bg-emerald-900 text-white px-3.5 py-2.5 rounded-xl text-xs font-bold cursor-pointer flex items-center justify-center gap-1.5">
+                            <i class="fas fa-download"></i> সরাসরি PDF ডাউনলোড
+                        </button>
                         ${!b.completed ? `
                         <button type="button" onclick="startEditAppointment('${escapeHTML(b.token)}')" class="flex-1 min-w-[130px] bg-amber-500 hover:bg-amber-600 text-slate-950 px-3.5 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
                             <i class="fas fa-pen-to-square"></i> এডিট করুন
@@ -4249,13 +4270,36 @@
         function openSlipFromTracker(token) {
             const rec = bookingRecords.find(b => b.token === token);
             if (!rec) return;
+            cancelEditMode(true);
             closeTrackSlipModal();
             switchView('booking');
             const slipBadge = document.getElementById('slip-badge-text');
-            if (slipBadge) slipBadge.textContent = "বুকিং সফল ও পিডিএফ স্লিপ";
+            if (slipBadge) slipBadge.textContent = "অ্যাপয়েন্টমেন্ট কনফার্মেশন স্লিপ (অপরিবর্তিত)";
             populateBookingSlipCard(rec);
-            document.getElementById('booking-slip-card').classList.remove('hidden');
-            document.getElementById('booking-slip-card').scrollIntoView({ behavior: 'smooth' });
+            const slipCard = document.getElementById('booking-slip-card');
+            if (slipCard) {
+                slipCard.classList.remove('hidden');
+                slipCard.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        async function downloadSlipDirectlyFromTracker(token) {
+            const rec = bookingRecords.find(b => b.token === token);
+            if (!rec) return;
+            cancelEditMode(true);
+            closeTrackSlipModal();
+            switchView('booking');
+            const slipBadge = document.getElementById('slip-badge-text');
+            if (slipBadge) slipBadge.textContent = "অ্যাপয়েন্টমেন্ট কনফার্মেশন স্লিপ (অপরিবর্তিত)";
+            populateBookingSlipCard(rec);
+            const slipCard = document.getElementById('booking-slip-card');
+            if (slipCard) {
+                slipCard.classList.remove('hidden');
+                slipCard.scrollIntoView({ behavior: 'smooth' });
+            }
+            showToast(`⬇️ টোকেন #${rec.token} (${rec.date} | ${rec.slot}) অপরিবর্তিত রেখে PDF ডাউনলোড হচ্ছে...`);
+            await new Promise(resolve => setTimeout(resolve, 350));
+            await downloadBookingSlipPDF();
         }
 
         function openLiveCalendarModal() {
@@ -4319,7 +4363,7 @@
             addFileToVault, downloadVaultFile, deleteVaultFile,
             closeYouthEnrollmentPopup, focusParentAadhaarFromPopup,
             exportAllDataBackup, importAllDataBackup,
-            openTrackSlipModal, closeTrackSlipModal, searchBookingStatusAndSlip, openSlipFromTracker,
+            openTrackSlipModal, closeTrackSlipModal, searchBookingStatusAndSlip, openSlipFromTracker, downloadSlipDirectlyFromTracker,
             startEditAppointment, cancelEditMode,
             promptCancelAppointment, closeCancelConfirmModal, confirmCancelAppointment,
             openLiveCalendarModal, closeLiveCalendarModal, selectDateFromCalendar,
@@ -4345,6 +4389,20 @@
             const adminDateFilter = document.getElementById('admin-filter-date');
             if (adminDateFilter) adminDateFilter.value = getLocalYYYYMMDD(new Date());
             initCloudStorage();
+        });
+
+        window.addEventListener('online', () => {
+            ensureRealtimeConnection();
+        });
+
+        window.addEventListener('focus', () => {
+            ensureRealtimeConnection();
+        });
+
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                ensureRealtimeConnection();
+            }
         });
     </script>
 </body>
