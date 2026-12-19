@@ -3117,6 +3117,40 @@
 
             const noticeBox = document.getElementById('booking-limit-notice');
             const noticeText = document.getElementById('booking-limit-notice-text');
+
+            /* সময় স্লটটি ইতিমধ্যেই বুক হয়ে গেছে কিনা বা সময় পার হয়ে গেছে কিনা তা পুনরায় যাচাই */
+            const slotSelectEl = document.getElementById('book-slot');
+            const selectedSlotIdx = slotSelectEl ? slotSelectEl.selectedIndex : -1;
+            const totalSlotOpts = slotSelectEl ? slotSelectEl.options.length : 0;
+            const isSlotAlreadyBooked = bookingRecords.some(b => b.date === date && b.slot === slot);
+            const isSelectedSlotPassed = (selectedSlotIdx >= 0 && totalSlotOpts > 0)
+                ? isSlotTimePassedForDate(date, selectedSlotIdx, totalSlotOpts)
+                : false;
+
+            if (isSlotAlreadyBooked) {
+                const msg = `⚠️ দুঃখিত! ${date} তারিখের "${slot}" সময় স্লটটি ইতিমধ্যেই বুক হয়ে গেছে। অনুগ্রহ করে অন্য একটি খালি সময় স্লট নির্বাচন করুন।`;
+                if (noticeBox && noticeText) {
+                    noticeText.textContent = msg;
+                    noticeBox.classList.remove('hidden');
+                    noticeBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                showToast(msg);
+                updateSlotAvailability();
+                return;
+            }
+
+            if (isSelectedSlotPassed) {
+                const msg = `⚠️ দুঃখিত! "${slot}" স্লটের সময় পার হয়ে গেছে। অনুগ্রহ করে পরবর্তী কোনো খালি সময় স্লট নির্বাচন করুন।`;
+                if (noticeBox && noticeText) {
+                    noticeText.textContent = msg;
+                    noticeBox.classList.remove('hidden');
+                    noticeBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                showToast(msg);
+                updateSlotAvailability();
+                return;
+            }
+
             if (existingSameDay) {
                 const msg = `⚠️ এই আধার নম্বর (${formatConfiguredAadhaarDisplay(activeAadhaarRaw, digits)}) দিয়ে ${date} তারিখে ইতিমধ্যেই একটি বুকিং (#${existingSameDay.token}) করা রয়েছে! একটি আধার নম্বর দিয়ে দিনে সর্বোচ্চ ১টি বুকিং করা যাবে।`;
                 if (noticeBox && noticeText) {
@@ -3162,17 +3196,20 @@
 
             bookingRecords.unshift(newBooking);
             updateSlotAvailability();
-            await saveBookingToCloud(newBooking);
+            saveLocalCache();
 
             populateSlipCardFromRecord(newBooking);
             document.getElementById('booking-slip-card').classList.remove('hidden');
             document.getElementById('booking-slip-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
-            showToast("✅ বুকিং সফল! PDF স্লিপ স্বয়ংক্রিয়ভাবে ডাউনলোড হচ্ছে...");
+            showToast("✅ বুকিং সফল! PDF স্লিপ অটোমেটিক ডাউনলোড হচ্ছে...");
 
-            // বুকিং সফল হওয়ার পর QR কোড ও ডকুমেন্ট তালিকা রেন্ডার হওয়ার জন্য সামান্য সময় দিয়ে অটোমেটিক PDF ডাউনলোড
-            setTimeout(() => {
+            // ব্রাউজারের অটো-ডাউনলোড ব্লক এড়াতে ক্লাউড সেভের জন্য অপেক্ষা না করে সরাসরি PDF ডাউনলোড শুরু করা
+            requestAnimationFrame(() => {
                 downloadBookingSlipPDF();
-            }, 600);
+            });
+
+            // ব্যাকগ্রাউন্ডে ক্লাউডে বুকিং সেভ করা
+            saveBookingToCloud(newBooking);
         }
 
         function renderSlipVerificationQR(slipObj) {
