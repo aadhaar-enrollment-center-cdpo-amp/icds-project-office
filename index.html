@@ -126,7 +126,7 @@
                             <i class="fas fa-chart-pie text-purple-800 w-4"></i> <span>অ্যাডমিন ড্যাশবোর্ড পরিসংখ্যান</span>
                         </button>
                         <button type="button" onclick="openAdminModal('bookings'); closeThreeDotMenu()" class="w-full text-left px-4 py-3 hover:bg-emerald-50 flex items-center gap-3 text-emerald-950 font-bold cursor-pointer">
-                            <i class="fas fa-lock text-emerald-800 w-4"></i> <span id="menu-checklist-text">বুকিং তালিকা ও চেকলিস্ট</span>
+                            <i class="fas fa-lock text-emerald-800 w-4"></i> <span id="menu-checklist-text">বুকিং চেকলিস্ট ও সেটিংস</span>
                         </button>
                         <button type="button" onclick="exportBookingsToCSV(); closeThreeDotMenu()" class="w-full text-left px-4 py-3 hover:bg-green-50 flex items-center gap-3 text-green-950 font-bold cursor-pointer">
                             <i class="fas fa-file-excel text-green-800 w-4"></i> <span>Excel / CSV ফাইল এক্সপোর্ট</span>
@@ -139,15 +139,6 @@
             </div>
         </div>
     </header>
-
-    <!-- ওয়েবসাইটের ডানদিকে ফ্লোটিং অফিস ফাইল লকার বাটন (শুধুমাত্র হোম পেজে দেখাবে) -->
-    <button type="button" id="floating-file-vault-btn" onclick="openFileVaultModal()" class="fixed right-3 bottom-4 sm:bottom-auto sm:right-5 sm:top-1/2 sm:-translate-y-1/2 z-40 bg-amber-900 hover:bg-amber-950 text-white border-2 border-amber-300 shadow-2xl rounded-2xl px-3 py-2.5 sm:px-3.5 sm:py-4 flex flex-row sm:flex-col items-center gap-2 sm:gap-1.5 cursor-pointer transition hover:scale-105 no-print" title="অফিস ফাইল লকার">
-        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-100 text-amber-950 flex items-center justify-center text-sm sm:text-base font-bold">
-            <i class="fas fa-vault"></i>
-        </div>
-        <span id="floating-vault-label-text" class="text-xs font-extrabold leading-tight text-center">অফিস ফাইল <span class="hidden sm:inline"><br></span>লকার</span>
-        <span id="vault-badge-count" class="text-[11px] font-extrabold bg-white text-amber-950 px-2 py-0.5 rounded-full">0</span>
-    </button>
 
     <!-- মূল কন্টেইনার -->
     <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8 space-y-8 pb-20 sm:pb-10">
@@ -203,14 +194,6 @@
                             <i class="fas fa-calendar-days text-emerald-900"></i>
                             <span id="hero-calendar-btn-text">লাইভ স্লট ক্যালেন্ডার প্রিভিউ</span>
                         </button>
-                        <button type="button" onclick="openFileVaultModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-2xl transition flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer shadow-xs">
-                            <i class="fas fa-vault text-amber-950"></i>
-                            <span id="hero-vault-btn-text">অফিস ফাইল লকার</span>
-                        </button>
-                        <button type="button" onclick="openAdminModal('bookings')" class="bg-slate-950 hover:bg-slate-900 text-white border border-slate-500 font-bold px-6 py-3.5 rounded-2xl transition flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer">
-                            <i class="fas fa-lock text-emerald-400"></i>
-                            <span id="hero-checklist-btn-text">বুকিং চেকলিস্ট ও সেটিংস</span>
-                        </button>
                     </div>
                 </div>
             </div>
@@ -222,9 +205,6 @@
                         <h3 id="links-hub-title" class="text-lg sm:text-xl font-bold text-slate-950">গুরুত্বপূর্ণ লিংক ও অনলাইন সেবাসমূহ</h3>
                         <p id="links-hub-sub" class="text-xs sm:text-sm text-slate-800 font-semibold mt-0.5">প্রয়োজনীয় পোর্টাল, লোকেশন ও ফর্ম লিংকগুলো নিচে দেওয়া হলো — কাজের আগে অফিস লোকেশন ও অফিসিয়াল নথি নির্দেশিকা যাচাই করে নিন</p>
                     </div>
-                    <button type="button" onclick="openAdminModal('info')" class="text-xs sm:text-sm font-bold text-teal-950 bg-teal-100 hover:bg-teal-200 px-4 py-2.5 rounded-xl border border-teal-400 transition cursor-pointer flex items-center gap-1.5">
-                        <i class="fas fa-gear"></i> <span id="links-settings-btn-text">সেটিং (Settings)</span>
-                    </button>
                 </div>
                 <div id="custom-links-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
             </div>
@@ -381,7 +361,7 @@
 
                             <div id="child-parent-aadhaar-wrap" class="hidden bg-rose-50 border border-rose-300 rounded-2xl p-4 space-y-2">
                                 <label id="child-parent-aadhaar-label" for="book-child-parent-aadhaar" class="block text-xs sm:text-sm font-bold text-rose-950">
-                                    শিশুর নতুন আধার কার্ড এনরোল করতে বাবা বা মায়ের আধার নম্বর (১২ ডিজিট) <span class="text-rose-700 font-extrabold">*</span>
+                                    শিশুর নতুন আধার কার্ড এনরোল করতে বাবা বা মায়ের আধার নম্বর (১২ ডিজিট) <span id="child-parent-aadhaar-req-star" class="text-rose-700 font-extrabold">*</span>
                                 </label>
                                 <input type="tel" id="book-child-parent-aadhaar" inputmode="numeric" maxlength="12" minlength="12" pattern="[0-9]{12}" oninput="handleConfiguredAadhaarInput(this)" placeholder="বাবা বা মায়ের ১২ সংখ্যার আধার নম্বর লিখুন" class="w-full px-4 py-3 rounded-xl border border-rose-400 bg-white focus:ring-2 focus:ring-teal-800 outline-none text-sm font-bold tracking-wider text-slate-950">
                                 <p id="child-parent-aadhaar-helper" class="text-xs text-rose-950 font-semibold">
@@ -1698,13 +1678,6 @@
             return hh * 60 + mm;
         }
 
-        function minutesToHHMM(mins) {
-            const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(mins)));
-            const hh = String(Math.floor(clamped / 60)).padStart(2, '0');
-            const mm = String(clamped % 60).padStart(2, '0');
-            return `${hh}:${mm}`;
-        }
-
         function getBookingWindowMinutes() {
             const startMins = parseHHMMToMinutes(portalConfig.bookingStartTime || "10:30", 10 * 60 + 30);
             const endMins = parseHHMMToMinutes(portalConfig.bookingEndTime || "16:30", 16 * 60 + 30);
@@ -1921,28 +1894,22 @@
                 navBookBtn: "স্লট বুকিং",
                 menuHome: "হোম পেজ",
                 menuBook: "অ্যাপয়েন্টমেন্ট বুক করুন",
-                menuMap: "লোকেশন দেখতে এখানে ক্লিক করুন",
                 menuWa: "হোয়াটসঅ্যাপ মেসেজ (কল নিষেধ)",
-                menuChecklist: "বুকিং তালিকা ও চেকলিস্ট",
+                menuChecklist: "বুকিং চেকলিস্ট ও সেটিংস",
                 menuSettings: "সেটিং ও ইনফো আপডেট",
                 menuVault: "অফিস ফাইল লকার",
                 menuTrack: "Edit Appointment & Download Appointment Slip\n(অ্যাপয়েন্টমেন্ট এডিট ও অ্যাপয়েন্টমেন্ট PDF স্লিপ ডাউনলোড)",
                 menuCalendar: "লাইভ স্লট ক্যালেন্ডার প্রিভিউ",
-                menuForms: "অফিসিয়াল ফর্ম ডাউনলোড কর্নার",
                 menuFaq: "সাধারণ জিজ্ঞাসা (FAQ)",
                 heroTrackBtn: "Edit Appointment & Download Appointment Slip\n(অ্যাপয়েন্টমেন্ট এডিট ও অ্যাপয়েন্টমেন্ট PDF স্লিপ ডাউনলোড)",
                 heroCalendarBtn: "লাইভ স্লট ক্যালেন্ডার প্রিভিউ",
-                heroVaultBtn: "অফিস ফাইল লকার",
-                floatingVaultLabel: "অফিস ফাইল লকার",
                 heroBadge: "অফিসিয়াল অনলাইন পোর্টাল",
                 heroNoticeHeading: "জরুরি বিজ্ঞপ্তি স্লাইডশো:",
                 heroContactPrefix: "• যোগাযোগ নম্বর:",
                 heroContactSuffix: "(শুধুমাত্র হোয়াটসঅ্যাপে মেসেজ করুন, কল করবেন না)",
                 heroBookBtn: "অ্যাপয়েন্টমেন্ট বুক করুন",
-                heroChecklistBtn: "বুকিং চেকলিস্ট ও সেটিংস",
                 linksHubTitle: "গুরুত্বপূর্ণ লিংক ও অনলাইন সেবাসমূহ",
                 linksHubSub: "প্রয়োজনীয় পোর্টাল, লোকেশন ও ফর্ম লিংকগুলো নিচে দেওয়া হলো — কাজের আগে অফিস লোকেশন ও অফিসিয়াল নথি নির্দেশিকা যাচাই করে নিন",
-                linksSettingsBtn: "সেটিং (Settings)",
                 docFinderHeading: "আপনি কী আপডেট করতে চান? নিচে ক্লিক করে ডকুমেন্ট ও চার্জ দেখুন",
                 docPdfBtn: "অফিসিয়াল তালিকা (PDF)",
                 catName: "নাম আপডেট",
@@ -2001,28 +1968,22 @@
                 navBookBtn: "Book Slot",
                 menuHome: "Home Page",
                 menuBook: "Book Appointment",
-                menuMap: "Click here to view Location",
                 menuWa: "WhatsApp Message (No Calls)",
-                menuChecklist: "Booking List & Checklist",
+                menuChecklist: "Booking Checklist & Settings",
                 menuSettings: "Settings & Info Update",
                 menuVault: "Office File Locker",
                 menuTrack: "Edit Appointment & Download Appointment Slip\n(অ্যাপয়েন্টমেন্ট এডিট ও অ্যাপয়েন্টমেন্ট PDF স্লিপ ডাউনলোড)",
                 menuCalendar: "Live Slot Calendar Preview",
-                menuForms: "Official Form Download Corner",
                 menuFaq: "FAQ",
                 heroTrackBtn: "Edit Appointment & Download Appointment Slip\n(অ্যাপয়েন্টমেন্ট এডিট ও অ্যাপয়েন্টমেন্ট PDF স্লিপ ডাউনলোড)",
                 heroCalendarBtn: "Live Slot Calendar Preview",
-                heroVaultBtn: "Office File Locker",
-                floatingVaultLabel: "Office File Locker",
                 heroBadge: "Official Online Portal",
                 heroNoticeHeading: "Important Notice Slideshow:",
                 heroContactPrefix: "• Contact Number:",
                 heroContactSuffix: "(Send WhatsApp message only, do not call)",
                 heroBookBtn: "Book Appointment",
-                heroChecklistBtn: "Booking Checklist & Settings",
                 linksHubTitle: "Important Links & Online Services",
                 linksHubSub: "Useful portals, office location, and form links are listed below",
-                linksSettingsBtn: "Settings",
                 docFinderHeading: "What do you want to update? Click below to view documents & fees",
                 docPdfBtn: "Official List (PDF)",
                 catName: "Name Update",
@@ -2081,28 +2042,22 @@
                 navBookBtn: "स्लॉट बुकिंग",
                 menuHome: "होम पेज",
                 menuBook: "अपॉइंटमेंट बुक करें",
-                menuMap: "लोकेशन देखने के लिए यहाँ क्लिक करें",
                 menuWa: "व्हाट्सएप संदेश (कॉल न करें)",
-                menuChecklist: "बुकिंग सूची और चेकलिस्ट",
+                menuChecklist: "बुकिंग चेकलिस्ट और सेटिंग्स",
                 menuSettings: "सेटिंग और जानकारी अपडेट",
                 menuVault: "ऑफिस फाइल लॉकर",
                 menuTrack: "Edit Appointment & Download Appointment Slip\n(অ্যাপয়েন্টমেন্ট এডিট ও অ্যাপয়েন্টমেন্ট PDF স্লিপ ডাউনলোড)",
                 menuCalendar: "लाइव स्लॉट कैलेंडर प्रीव्यू",
-                menuForms: "आधिकारिक फॉर्म डाउनलोड कॉर्नर",
                 menuFaq: "सामान्य प्रश्न (FAQ)",
                 heroTrackBtn: "Edit Appointment & Download Appointment Slip\n(অ্যাপয়েন্টমেন্ট এডিট ও অ্যাপয়েন্টমেন্ট PDF স্লিপ ডাউনলোড)",
                 heroCalendarBtn: "लाइव स्लॉट कैलेंडर प्रीव्यू",
-                heroVaultBtn: "ऑफिस फाइल लॉकर",
-                floatingVaultLabel: "ऑफिस फाइल लॉकर",
                 heroBadge: "आधिकारिक ऑनलाइन पोर्टल",
                 heroNoticeHeading: "जरूरी सूचना स्लाइडशो:",
                 heroContactPrefix: "• संपर्क नंबर:",
                 heroContactSuffix: "(केवल व्हाट्सएप पर संदेश भेजें, कॉल न करें)",
                 heroBookBtn: "अपॉइंटमेंट बुक करें",
-                heroChecklistBtn: "बुकिंग चेकलिस्ट और सेटिंग्स",
                 linksHubTitle: "महत्वपूर्ण लिंक और ऑनलाइन सेवाएं",
                 linksHubSub: "आवश्यक पोर्टल, लोकेशन और फॉर्म लिंक नीचे दिए गए हैं",
-                linksSettingsBtn: "सेटिंग (Settings)",
                 docFinderHeading: "आप क्या अपडेट करना चाहते हैं? दस्तावेज और शुल्क देखने के लिए नीचे क्लिक करें",
                 docPdfBtn: "आधिकारिक सूची (PDF)",
                 catName: "नाम अपडेट",
@@ -2172,27 +2127,22 @@
             setTxt('nav-book-btn-text', t.navBookBtn);
             setTxt('menu-home-text', t.menuHome);
             setTxt('menu-book-text', t.menuBook);
-            setTxt('menu-map-text', t.menuMap);
             setTxt('menu-wa-text', t.menuWa);
             setTxt('menu-checklist-text', t.menuChecklist);
             setTxt('menu-settings-text', t.menuSettings);
             setTxt('menu-vault-text', t.menuVault);
             setHtmlBr('menu-track-text', t.menuTrack);
             setTxt('menu-calendar-text', t.menuCalendar);
-            setTxt('menu-forms-text', t.menuForms);
             setTxt('menu-faq-text', t.menuFaq);
             setHtmlBr('hero-track-btn-text', t.heroTrackBtn);
             setTxt('hero-calendar-btn-text', t.heroCalendarBtn);
-            setTxt('hero-vault-btn-text', t.heroVaultBtn);
             setTxt('hero-badge-text', t.heroBadge);
             setTxt('hero-notice-heading', t.heroNoticeHeading);
             setTxt('hero-contact-prefix', t.heroContactPrefix);
             setTxt('hero-contact-suffix', t.heroContactSuffix);
             setTxt('hero-book-btn-text', t.heroBookBtn);
-            setTxt('hero-checklist-btn-text', t.heroChecklistBtn);
             setTxt('links-hub-title', t.linksHubTitle);
             setTxt('links-hub-sub', t.linksHubSub);
-            setTxt('links-settings-btn-text', t.linksSettingsBtn);
             setTxt('doc-finder-heading', t.docFinderHeading);
             setTxt('doc-pdf-btn-text', t.docPdfBtn);
             setTxt('cat-label-name', t.catName);
@@ -2220,7 +2170,6 @@
             setTxt('hero-office-address', t.heroAddress);
             setTxt('doc-finder-sub', t.docFinderSub);
             setTxt('doc-edit-btn-text', t.docEditBtn);
-            setTxt('floating-vault-label-text', t.floatingVaultLabel);
             setTxt('multi-service-hint-text', t.multiServiceHint);
 
             ['name', 'dob', 'gender', 'address', 'biometric', 'mobile', 'email', 'child', 'youth5to18'].forEach(k => {
@@ -3059,7 +3008,6 @@
             const name = portalConfig.officeName || defaultPortalConfig.officeName;
             const addr = portalConfig.officeAddress || defaultPortalConfig.officeAddress;
             const phone = portalConfig.phone || defaultPortalConfig.phone;
-            const mapLink = sanitizeURL(portalConfig.mapLink || defaultPortalConfig.mapLink);
             const limit = getEffectiveDailyLimit();
 
             const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -3152,12 +3100,10 @@
         function switchView(viewName) {
             const frontView = document.getElementById('view-front');
             const bookingView = document.getElementById('view-booking');
-            const floatingVaultBtn = document.getElementById('floating-file-vault-btn');
             if (!frontView || !bookingView) return;
             if (viewName === 'booking') {
                 frontView.classList.add('hidden');
                 bookingView.classList.remove('hidden');
-                if (floatingVaultBtn) floatingVaultBtn.classList.add('hidden');
                 renderStandardBookingFields();
                 renderDynamicBookingFields();
                 renderMultiServiceCheckboxes();
@@ -3169,7 +3115,6 @@
             } else {
                 bookingView.classList.add('hidden');
                 frontView.classList.remove('hidden');
-                if (floatingVaultBtn) floatingVaultBtn.classList.remove('hidden');
                 closeYouthEnrollmentPopup();
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
