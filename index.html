@@ -3167,7 +3167,12 @@
             populateSlipCardFromRecord(newBooking);
             document.getElementById('booking-slip-card').classList.remove('hidden');
             document.getElementById('booking-slip-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
-            showToast("✅ বুকিং সফল ও ক্লাউডে অটো-সেভ হয়েছে!");
+            showToast("✅ বুকিং সফল! PDF স্লিপ স্বয়ংক্রিয়ভাবে ডাউনলোড হচ্ছে...");
+
+            // বুকিং সফল হওয়ার পর QR কোড ও ডকুমেন্ট তালিকা রেন্ডার হওয়ার জন্য সামান্য সময় দিয়ে অটোমেটিক PDF ডাউনলোড
+            setTimeout(() => {
+                downloadBookingSlipPDF();
+            }, 600);
         }
 
         function renderSlipVerificationQR(slipObj) {
