@@ -346,7 +346,8 @@
                                 <label id="label-select-service" class="block text-xs sm:text-sm font-bold text-slate-950">সেবার ধরন নির্বাচন করুন (সর্বোচ্চ ৩টি সিলেক্ট করতে পারবেন) *</label>
                                 <span id="selected-services-count-badge" class="text-xs font-extrabold bg-teal-900 text-white px-3 py-1 rounded-full">নির্বাচিত: ১ / ৩টি</span>
                             </div>
-                            <div id="multi-service-checkbox-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+                            <p class="text-xs text-slate-700 font-semibold">• নিচের ৩টি ঘর থেকে আপনার প্রয়োজনমতো ১টি, ২টি অথবা ৩টি আপডেট (যেমন: নাম, মোবাইল নম্বর, জন্ম তারিখ) আলাদাভাবে বেছে নিন:</p>
+                            <div id="multi-service-checkbox-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
                             <!-- মোট চার্জের রিয়েল-টাইম ব্রেকডাউন -->
                             <div id="multi-service-fee-summary" class="bg-emerald-50 border border-emerald-400 rounded-xl p-3.5 text-xs sm:text-sm text-slate-950 space-y-1.5"></div>
                         </div>
@@ -1902,28 +1903,64 @@
             if (!grid) return;
             const docsData = portalConfig.uidaiDocsData || defaultUidaiDocsData;
             const keys = Object.keys(docsData);
-            grid.innerHTML = keys.map(k => {
-                const item = docsData[k];
-                const feeNum = parseFeeAmount(item.fee, k);
-                const feeLabel = feeNum === 0 ? 'বিনামূল্যে (₹০)' : `₹${toBengaliNumber(feeNum)}`;
-                const isChecked = selectedServiceKeys.includes(k);
-                const shortTitle = item.title.replace(/^\d+\.\s*/, '').split('—')[0].trim();
+
+            // নিশ্চিত করা যে selectedServiceKeys একটি অ্যারে এবং অন্তত ১টি বা সর্বোচ্চ ৩টি আইটেম রাখে
+            const slots = [
+                { idx: 0, label: 'আপডেট ১ (বাধ্যতামূলক) *', required: true },
+                { idx: 1, label: 'আপডেট ২ (ঐচ্ছিক)', required: false },
+                { idx: 2, label: 'আপডেট ৩ (ঐচ্ছিক)', required: false }
+            ];
+
+            grid.innerHTML = slots.map(slot => {
+                const currentVal = selectedServiceKeys[slot.idx] || '';
+                const optionsHtml = keys.map(k => {
+                    const item = docsData[k];
+                    const feeNum = parseFeeAmount(item.fee, k);
+                    const feeLabel = feeNum === 0 ? '₹০' : `₹${toBengaliNumber(feeNum)}`;
+                    const shortTitle = item.title.replace(/^\d+\.\s*/, '').split('—')[0].trim();
+                    const selectedAttr = currentVal === k ? 'selected' : '';
+                    return `<option value="${escapeHTML(k)}" ${selectedAttr}>${escapeHTML(shortTitle)} (${escapeHTML(feeLabel)})</option>`;
+                }).join('');
+
                 return `
-                    <button type="button" onclick="toggleBookingServiceKey('${escapeHTML(k)}')" aria-pressed="${isChecked}" class="w-full text-left flex items-start gap-2.5 p-3 rounded-xl border-2 cursor-pointer transition ${isChecked ? 'bg-teal-100 border-teal-800 shadow-xs' : 'bg-white border-slate-300 hover:bg-slate-100'}">
-                        <span class="w-5 h-5 mt-0.5 rounded-md border-2 flex items-center justify-center shrink-0 transition ${isChecked ? 'bg-teal-900 border-teal-900 text-white' : 'bg-white border-slate-400 text-transparent'}">
-                            <i class="fas fa-check text-[11px]"></i>
-                        </span>
-                        <div class="min-w-0 flex-1">
-                            <div class="text-xs sm:text-sm font-bold text-slate-950 leading-snug">${escapeHTML(shortTitle)}</div>
-                            <div class="text-[11px] font-extrabold ${feeNum === 0 ? 'text-emerald-900' : 'text-teal-950'} mt-0.5">${escapeHTML(feeLabel)}</div>
-                        </div>
-                    </button>
+                    <div class="bg-white border-2 ${currentVal ? 'border-teal-700' : 'border-slate-300'} rounded-xl p-3 space-y-1.5">
+                        <label for="service-slot-${slot.idx}" class="block text-xs font-bold text-slate-950">${slot.label}</label>
+                        <select id="service-slot-${slot.idx}" onchange="handleServiceSlotChange(${slot.idx}, this.value)" class="w-full px-3 py-2.5 rounded-lg border border-slate-400 bg-white text-xs sm:text-sm font-bold text-slate-950 outline-none focus:ring-2 focus:ring-teal-800">
+                            <option value="">${slot.required ? '-- নির্বাচন করুন --' : '-- কোনোটি নয় --'}</option>
+                            ${optionsHtml}
+                        </select>
+                    </div>
                 `;
             }).join('');
+
             updateMultiServiceFeeSummaryAndDocs();
         }
 
+        function handleServiceSlotChange(slotIdx, value) {
+            // ফাঁকা অ্যারে তৈরি করে বর্তমান সিলেক্টেড মানগুলো কপি করি
+            const s0 = document.getElementById('service-slot-0')?.value || '';
+            const s1 = document.getElementById('service-slot-1')?.value || '';
+            const s2 = document.getElementById('service-slot-2')?.value || '';
+            const rawList = [s0, s1, s2];
+
+            // যদি একই সেবা দুইবার সিলেক্ট করা হয় তবে সতর্কবার্তা দিয়ে রিসেট
+            if (value) {
+                const duplicateCount = rawList.filter(v => v === value).length;
+                if (duplicateCount > 1) {
+                    showToast("⚠️ এই আপডেটটি ইতিমধ্যেই অন্য ঘরে সিলেক্ট করা আছে!");
+                    const el = document.getElementById(`service-slot-${slotIdx}`);
+                    if (el) el.value = '';
+                    rawList[slotIdx] = '';
+                }
+            }
+
+            selectedServiceKeys = rawList.filter(Boolean);
+            updateMultiServiceFeeSummaryAndDocs();
+            syncAadhaarInputsWithService();
+        }
+
         function toggleBookingServiceKey(key) {
+            // ব্যাকওয়ার্ড কম্প্যাটিবিলিটির জন্য রাখা হলো
             const idx = selectedServiceKeys.indexOf(key);
             if (idx > -1) {
                 selectedServiceKeys.splice(idx, 1);
@@ -3643,7 +3680,7 @@
             setPortalLanguage, switchView, toggleThreeDotMenu, closeThreeDotMenu,
             nextNoticeSlide, prevNoticeSlide, selectDocCategory, bookWithService,
             openDocEditorForCategory, quickSelectDocInEditor, appendNewDocumentToEditor,
-            toggleBookingServiceKey, handleConfiguredAadhaarInput, closeYouthEnrollmentPopup,
+            toggleBookingServiceKey, handleServiceSlotChange, handleConfiguredAadhaarInput, closeYouthEnrollmentPopup,
             focusParentAadhaarFromPopup, handleDigitLimitInput, validateBookingDate,
             handleBookingSubmit, downloadBookingSlipPDF, printBookingSlip, sendSlipToWhatsApp,
             openAdminModal, closeAdminModal, lockAdminSession, verifyAdminPin,
