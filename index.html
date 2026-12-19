@@ -105,25 +105,19 @@
                             <i class="fas fa-calendar-plus text-emerald-800 w-4"></i> <span id="menu-book-text">অ্যাপয়েন্টমেন্ট বুক করুন</span>
                         </button>
                         <button type="button" onclick="openFileVaultModal(); closeThreeDotMenu()" class="w-full text-left px-4 py-3 hover:bg-amber-50 flex items-center gap-3 text-amber-950 font-bold cursor-pointer">
-                            <i class="fas fa-vault text-amber-800 w-4"></i> <span>অফিস ফাইল লকার</span>
+                            <i class="fas fa-vault text-amber-800 w-4"></i> <span id="menu-vault-text">অফিস ফাইল লকার</span>
                         </button>
                         <div class="border-t border-slate-200 my-1"></div>
                         <button type="button" onclick="openTrackSlipModal(); closeThreeDotMenu()" class="w-full text-left px-4 py-3 hover:bg-teal-50 flex items-center gap-3 text-teal-950 font-bold cursor-pointer">
-                            <i class="fas fa-search-location text-teal-800 w-4"></i> <span>বুকিং স্ট্যাটাস ও অ্যাপয়েন্টমেন্ট স্লিপ ডাউনলোড</span>
+                            <i class="fas fa-search-location text-teal-800 w-4"></i> <span id="menu-track-text">বুকিং স্ট্যাটাস ও অ্যাপয়েন্টমেন্ট স্লিপ ডাউনলোড</span>
                         </button>
                         <button type="button" onclick="openLiveCalendarModal(); closeThreeDotMenu()" class="w-full text-left px-4 py-3 hover:bg-emerald-50 flex items-center gap-3 text-emerald-950 font-bold cursor-pointer">
-                            <i class="fas fa-calendar-days text-emerald-800 w-4"></i> <span>লাইভ স্লট ক্যালেন্ডার প্রিভিউ</span>
-                        </button>
-                        <button type="button" onclick="openPublicFormsModal(); closeThreeDotMenu()" class="w-full text-left px-4 py-3 hover:bg-sky-50 flex items-center gap-3 text-sky-950 font-bold cursor-pointer">
-                            <i class="fas fa-file-arrow-down text-sky-800 w-4"></i> <span>অফিসিয়াল ফর্ম ডাউনলোড কর্নার</span>
+                            <i class="fas fa-calendar-days text-emerald-800 w-4"></i> <span id="menu-calendar-text">লাইভ স্লট ক্যালেন্ডার প্রিভিউ</span>
                         </button>
                         <button type="button" onclick="openFaqModal(); closeThreeDotMenu()" class="w-full text-left px-4 py-3 hover:bg-indigo-50 flex items-center gap-3 text-indigo-950 font-bold cursor-pointer">
-                            <i class="fas fa-circle-question text-indigo-800 w-4"></i> <span>সাধারণ জিজ্ঞাসা (FAQ)</span>
+                            <i class="fas fa-circle-question text-indigo-800 w-4"></i> <span id="menu-faq-text">সাধারণ জিজ্ঞাসা (FAQ)</span>
                         </button>
                         <div class="border-t border-slate-200 my-1"></div>
-                        <a id="menu-map-link" href="https://share.google/HYZVlJ4fjMObGnTpb" target="_blank" rel="noopener noreferrer" class="w-full text-left px-4 py-3 hover:bg-slate-100 flex items-center gap-3 text-slate-950 font-bold">
-                            <i class="fas fa-map-marker-alt text-rose-700 w-4"></i> <span id="menu-map-text">লোকেশন দেখতে এখানে ক্লিক করুন</span>
-                        </a>
                         <a id="menu-wa-link" href="https://wa.me/917628852177" target="_blank" rel="noopener noreferrer" class="w-full text-left px-4 py-3 hover:bg-slate-100 flex items-center gap-3 text-slate-950 font-bold">
                             <i class="fab fa-whatsapp text-green-700 w-4"></i> <span id="menu-wa-text">হোয়াটসঅ্যাপ মেসেজ (কল নিষেধ)</span>
                         </a>
@@ -151,7 +145,7 @@
         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-100 text-amber-950 flex items-center justify-center text-sm sm:text-base font-bold">
             <i class="fas fa-vault"></i>
         </div>
-        <span class="text-xs font-extrabold leading-tight text-center">অফিস ফাইল <span class="hidden sm:inline"><br></span>লকার</span>
+        <span id="floating-vault-label-text" class="text-xs font-extrabold leading-tight text-center">অফিস ফাইল <span class="hidden sm:inline"><br></span>লকার</span>
         <span id="vault-badge-count" class="text-[11px] font-extrabold bg-white text-amber-950 px-2 py-0.5 rounded-full">0</span>
     </button>
 
@@ -203,15 +197,15 @@
                         </button>
                         <button type="button" onclick="openTrackSlipModal()" class="bg-teal-100 hover:bg-teal-200 text-teal-950 border border-teal-400 font-extrabold px-6 py-3.5 rounded-2xl transition flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer shadow-xs">
                             <i class="fas fa-search-location text-teal-900"></i>
-                            <span>বুকিং স্ট্যাটাস ও অ্যাপয়েন্টমেন্ট স্লিপ ডাউনলোড</span>
+                            <span id="hero-track-btn-text">বুকিং স্ট্যাটাস ও অ্যাপয়েন্টমেন্ট স্লিপ ডাউনলোড</span>
                         </button>
                         <button type="button" onclick="openLiveCalendarModal()" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-950 border border-emerald-400 font-extrabold px-6 py-3.5 rounded-2xl transition flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer shadow-xs">
                             <i class="fas fa-calendar-days text-emerald-900"></i>
-                            <span>লাইভ স্লট ক্যালেন্ডার প্রিভিউ</span>
+                            <span id="hero-calendar-btn-text">লাইভ স্লট ক্যালেন্ডার প্রিভিউ</span>
                         </button>
                         <button type="button" onclick="openFileVaultModal()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-6 py-3.5 rounded-2xl transition flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer shadow-xs">
                             <i class="fas fa-vault text-amber-950"></i>
-                            <span>অফিস ফাইল লকার</span>
+                            <span id="hero-vault-btn-text">অফিস ফাইল লকার</span>
                         </button>
                         <button type="button" onclick="openAdminModal('bookings')" class="bg-slate-950 hover:bg-slate-900 text-white border border-slate-500 font-bold px-6 py-3.5 rounded-2xl transition flex items-center justify-center gap-2 text-xs sm:text-sm cursor-pointer">
                             <i class="fas fa-lock text-emerald-400"></i>
@@ -248,13 +242,13 @@
                         <div>
                             <span class="text-xs font-extrabold uppercase tracking-wider text-teal-950 bg-teal-100 px-3 py-0.5 rounded-full border border-teal-400">Document & Fee Guidelines</span>
                             <h3 id="doc-finder-heading" class="text-lg sm:text-2xl font-bold text-slate-950 mt-1.5 leading-snug">আপনি কী আপডেট করতে চান? নিচে ক্লিক করে ডকুমেন্ট ও চার্জ দেখুন</h3>
-                            <p class="text-xs sm:text-sm text-slate-700 font-semibold mt-1">নিচের যেকোনো সেবার বাটনে ক্লিক করলে প্রয়োজনীয় বৈধ নথির তালিকা, নির্ধারিত সরকারি চার্জ এবং বিশেষ নির্দেশনা নিচে প্রদর্শিত হবে।</p>
+                            <p id="doc-finder-sub" class="text-xs sm:text-sm text-slate-700 font-semibold mt-1">নিচের যেকোনো সেবার বাটনে ক্লিক করলে প্রয়োজনীয় বৈধ নথির তালিকা, নির্ধারিত সরকারি চার্জ এবং বিশেষ নির্দেশনা নিচে প্রদর্শিত হবে।</p>
                         </div>
                     </div>
                     <div class="flex items-center gap-2 flex-wrap shrink-0">
                         <button type="button" onclick="openAdminModal('docs')" class="inline-flex items-center gap-1.5 bg-teal-100 hover:bg-teal-200 text-teal-950 border border-teal-400 text-xs sm:text-sm font-bold px-3.5 py-2.5 rounded-xl transition cursor-pointer">
                             <i class="fas fa-pen-to-square"></i>
-                            <span>ডকুমেন্ট এডিট / অ্যাড</span>
+                            <span id="doc-edit-btn-text">ডকুমেন্ট এডিট / অ্যাড</span>
                         </button>
                         <a href="https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-slate-950 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-xl transition">
                             <i class="fas fa-file-pdf text-rose-300"></i>
@@ -378,7 +372,7 @@
                                 <label id="label-select-service" class="block text-xs sm:text-sm font-bold text-slate-950">সেবার ধরন নির্বাচন করুন (সর্বোচ্চ ৩টি সিলেক্ট করতে পারবেন) *</label>
                                 <span id="selected-services-count-badge" class="text-xs font-extrabold bg-teal-900 text-white px-3 py-1 rounded-full">নির্বাচিত: ১ / ৩টি</span>
                             </div>
-                            <p class="text-xs text-slate-700 font-semibold">• নিচের ৩টি ঘর থেকে আপনার প্রয়োজনমতো ১টি, ২টি অথবা ৩টি আপডেট (যেমন: নাম, মোবাইল নম্বর, জন্ম তারিখ) আলাদাভাবে বেছে নিন:</p>
+                            <p id="multi-service-hint-text" class="text-xs text-slate-700 font-semibold">• নিচের ৩টি ঘর থেকে আপনার প্রয়োজনমতো ১টি, ২টি অথবা ৩টি আপডেট (যেমন: নাম, মোবাইল নম্বর, জন্ম তারিখ) আলাদাভাবে বেছে নিন:</p>
                             <div id="multi-service-checkbox-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
                             <!-- চার্জের ব্রেকডাউন শুধুমাত্র বুকিং স্লিপে দেখানো হবে -->
                         </div>
@@ -1291,6 +1285,386 @@
         /* নির্বাচিত সেবাসমূহ (সর্বোচ্চ ৩টি) */
         let selectedServiceKeys = ['name'];
 
+        /* ===== মিসিং কনফিগারেশন, স্টেট ও হেল্পার ফাংশনসমূহ ===== */
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let isCloudReady = false;
+        let unsubConfig = null;
+        let unsubBookings = null;
+        let unsubVault = null;
+        let activeDocCatKey = 'name';
+        let currentNoticeIndex = 0;
+        let noticeSlideTimer = null;
+        let isAdminAuthenticated = false;
+        let isVaultUnlocked = false;
+        let requestedAdminTab = 'bookings';
+        let lastGeneratedToken = '';
+        let lastSlipText = '';
+        const pendingBookingsMap = new Map();
+        const deletedBookingTokensSet = new Set();
+
+        const defaultUidaiDocsData = {
+            name: {
+                title: "1. নাম আপডেট (Name Update)",
+                fee: "₹৭৫",
+                subtitle: "নাম সংশোধন বা বানান ঠিক করার জন্য বৈধ পরিচয়পত্র (POI)",
+                docs: [
+                    "প্যান কার্ড (PAN Card)",
+                    "পাসপোর্ট (Passport)",
+                    "ভোটার আইডি কার্ড (Voter ID / EPIC)",
+                    "ড্রাইভিং লাইসেন্স (Driving Licence)",
+                    "সরকারি স্কুল/কলেজের ফটো আইডি বা মার্কশিট",
+                    "বিবাহের সার্টিফিকেট (নাম পরিবর্তনের ক্ষেত্রে)"
+                ],
+                note: "মূল ডকুমেন্ট সাথে আনবেন এবং ফটোকপি গ্রহণযোগ্য নয়। নামে বানান আধারের তথ্যের সাথে মিলিয়ে নেওয়া হবে।"
+            },
+            dob: {
+                title: "2. জন্ম তারিখ সংশোধন (DOB Update)",
+                fee: "₹৭৫",
+                subtitle: "সঠিক জন্ম তারিখ প্রমাণের বৈধ নথি (PDB)",
+                docs: [
+                    "জন্ম সনদ / বার্থ সার্টিফিকেট (Birth Certificate)",
+                    "পাসপোর্ট (Passport)",
+                    "মাধ্যমিক / ১০ম শ্রেণীর অ্যাডমিট কার্ড বা সার্টিফিকেট",
+                    "প্যান কার্ড (সংশ্লিষ্ট নথি সাপেক্ষে)"
+                ],
+                note: "জন্ম তারিখ সাধারণত একবারই পরিবর্তন করা যায়। মূল জন্ম সার্টিফিকেট আবশ্যক।"
+            },
+            gender: {
+                title: "3. জেন্ডার আপডেট (Gender Update)",
+                fee: "₹৭৫",
+                subtitle: "পুরুষ / মহিলা / অন্যান্য সংশোধন",
+                docs: [
+                    "স্ব-ঘোষণাপত্র (Self-Declaration)",
+                    "মেডিকেল সার্টিফিকেট (বিশেষ ক্ষেত্রে)"
+                ],
+                note: "জেন্ডার আপডেট সাধারণত একবারই করা যায়।"
+            },
+            address: {
+                title: "4. ঠিকানা আপডেট (Address Update)",
+                fee: "₹৭৫",
+                subtitle: "বর্তমান ঠিকানার বৈধ প্রমাণপত্র (POA)",
+                docs: [
+                    "ভোটার আইডি কার্ড (Voter ID)",
+                    "পাসপোর্ট (Passport)",
+                    "রেশন কার্ড (Ration Card)",
+                    "বিদ্যুৎ / জল / গ্যাস বিল (৩ মাসের পুরনো নয়)",
+                    "ব্যাংক পাসবুক (ফটো ও ঠিকানাসহ)",
+                    "ডোমিসাইল / স্থায়ী বাসিন্দার সনদপত্র (PRTC)"
+                ],
+                note: "ঠিকানার সাথে পিনকোড ও গ্রামের নাম স্পষ্ট থাকতে হবে।"
+            },
+            biometric: {
+                title: "5. বায়োমেট্রিক আপডেট (Biometric Update)",
+                fee: "₹১২৫",
+                subtitle: "ফিঙ্গারপ্রিন্ট, আইরিশ (চোখ) ও ফটো আপডেট",
+                docs: [
+                    "মূল আধার কার্ড (Original Aadhaar Card)"
+                ],
+                note: "৫ ও ১৫ বছর বয়সে বাধ্যতামূলক বায়োমেট্রিক আপডেট সম্পূর্ণ বিনামূল্যে।"
+            },
+            mobile: {
+                title: "6. মোবাইল নম্বর আপডেট (Mobile Update)",
+                fee: "₹৭৫",
+                subtitle: "নতুন মোবাইল নম্বর যুক্ত বা পরিবর্তন",
+                docs: [
+                    "মূল আধার কার্ড (কোনো অতিরিক্ত ডকুমেন্ট লাগে না)"
+                ],
+                note: "সচল মোবাইল নম্বরটি সাথে নিয়ে আসবেন।"
+            },
+            email: {
+                title: "7. ইমেইল আইডি আপডেট (Email Update)",
+                fee: "₹৭৫",
+                subtitle: "ইমেইল আইডি যুক্ত বা পরিবর্তন",
+                docs: [
+                    "মূল আধার কার্ড (কোনো অতিরিক্ত ডকুমেন্ট লাগে না)"
+                ],
+                note: "সচল ইমেইল আইডি লিখে আনবেন।"
+            },
+            child: {
+                title: "8. শিশু (০-৫ বছর) নতুন এনরোলমেন্ট",
+                fee: "বিনামূল্যে (₹০)",
+                subtitle: "শিশুর নতুন আধার কার্ড তৈরি",
+                docs: [
+                    "শিশুর মূল জন্ম সার্টিফিকেট (Birth Certificate)",
+                    "বাবা বা মায়ের মূল আধার কার্ড (আপডেটেড বায়োমেট্রিক ও ঠিকানাসহ)"
+                ],
+                note: "বাবার নাম ও মায়ের নাম শিশুর বার্থ সার্টিফিকেটের সাথে হুবহু মিল থাকতে হবে।"
+            },
+            youth5to18: {
+                title: "9. ৫ থেকে ১৮ ( 5-18 years ) নতুন আধার কার্ড",
+                fee: "বিনামূল্যে (₹০)",
+                subtitle: "৫–১৮ বছর বয়সীদের নতুন আধার এনরোলমেন্ট",
+                docs: [
+                    "জন্ম সার্টিফিকেট (Birth Certificate)",
+                    "বাবা বা মায়ের মূল আধার কার্ড",
+                    "স্কুল আইডি / মার্কশিট (যদি থাকে)"
+                ],
+                note: "বাবা বা মায়ের উপস্থিতি ও আধার নম্বর আবশ্যক।"
+            }
+        };
+
+        const defaultPortalConfig = {
+            officeName: "AADHAAR ENROLLMENT CENTER CDPO OFFICE AMARPUR",
+            officeAddress: "অমরপুর, গোমতী জেলা, ত্রিপুরা (Amarpur, Gomati District, Tripura)",
+            phone: "7628852177",
+            mapLink: "https://share.google/HYZVlJ4fjMObGnTpb",
+            pin: "31121999",
+            securityQuestion: "তোমার প্রিয় মানুষটার নাম কি?",
+            securityAnswer: "Sangita",
+            dailySlotLimit: 20,
+            bookingStartTime: "10:30",
+            bookingEndTime: "16:30",
+            aadhaarDigitLength: 12,
+            mobileDigitLength: 10,
+            bookingIntroText: "একটি আধার নম্বর দিয়ে দিনে সর্বোচ্চ ১টি বুকিং করা যাবে। বুকিংয়ের সময় সর্বোচ্চ ৩টি আপডেট একসাথে সিলেক্ট করতে পারবেন।",
+            bookingExtraInfo: "",
+            bookingFooterInfo: "",
+            slotRuleNote: "",
+            marqueeText: "📢 স্বাগতম AADHAAR ENROLLMENT CENTER CDPO OFFICE AMARPUR-এর অফিসিয়াল পোর্টালে • শুধুমাত্র হোয়াটসঅ্যাপে মেসেজের মাধ্যমে যোগাযোগ করবেন (7628852177), কল করবেন না • শনি ও রবিবার এবং সরকারি ছুটির দিনে অফিস বন্ধ থাকে • জরুরি বিজ্ঞপ্তি: একটি আধার নম্বর দিয়ে দিনে সর্বোচ্চ ১টি বুকিং করা যাবে এবং এক বুকিংয়ে সর্বোচ্চ ৩টি আপডেট সিলেক্ট করা যাবে।",
+            notices: [
+                "• একটি আধার নম্বর দিয়ে দিনে সর্বোচ্চ ১টি বুকিং করা যাবে এবং এক বুকিংয়ে সর্বোচ্চ ৩টি আপডেট সিলেক্ট করা যাবে।",
+                "• শনি ও রবিবার এবং সরকারি ছুটির দিনে অফিস বন্ধ থাকে।",
+                "• মূল ডকুমেন্ট ও বুকিং স্লিপ (PDF/প্রিন্ট) সাথে নিয়ে নির্দিষ্ট সময়ে উপস্থিত থাকবেন।"
+            ],
+            links: [
+                { title: "অফিস লোকেশন (Google Maps)", url: "https://share.google/HYZVlJ4fjMObGnTpb", icon: "fas fa-map-marker-alt" },
+                { title: "myAadhaar অফিসিয়াল পোর্টাল", url: "https://myaadhaar.uidai.gov.in/", icon: "fas fa-globe" },
+                { title: "UIDAI ডকুমেন্ট তালিকা (PDF)", url: "https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf", icon: "fas fa-file-pdf" }
+            ],
+            customSections: [],
+            customHolidays: [],
+            customBookingFields: [],
+            hiddenStandardFields: [],
+            uidaiDocsData: JSON.parse(JSON.stringify(defaultUidaiDocsData))
+        };
+
+        const defaultFileVaultState = {
+            vaultPin: "8520",
+            vaultQuestion: "আমার প্রথম স্কুলের নাম কী?",
+            vaultAnswer: "Amarpur",
+            lockedFiles: []
+        };
+
+        const standardFieldDefinitions = [
+            { key: 'name', inputId: 'book-name', label: 'আবেদনকারীর পূর্ণ নাম', type: 'text', placeholder: 'যেমন: রাহুল দেববর্মা' },
+            { key: 'parentGuardianName', inputId: 'book-parent-guardian-name', label: 'পিতা/স্বামী/মাতার নাম', type: 'text', placeholder: 'যেমন: সুশীল দেববর্মা / মমতা দেববর্মা' },
+            { key: 'phone', inputId: 'book-phone', label: 'মোবাইল / হোয়াটসঅ্যাপ নম্বর', type: 'tel', placeholder: '১০ সংখ্যার মোবাইল নম্বর লিখুন' },
+            { key: 'address', inputId: 'book-address', label: 'ঠিকানা (গ্রাম / ওয়ার্ড / এলাকা ও পিনকোড)', type: 'text', placeholder: 'যেমন: অমরপুর, গোমতী জেলা, ত্রিপুরা - ৭৯৯১০১' }
+        ];
+
+        let portalConfig = JSON.parse(JSON.stringify(defaultPortalConfig));
+        let bookingRecords = [];
+        let fileVaultState = JSON.parse(JSON.stringify(defaultFileVaultState));
+
+        function toBengaliNumber(val) {
+            const digits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+            return String(val ?? '').replace(/[0-9]/g, d => digits[Number(d)]);
+        }
+
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function sanitizeURL(url) {
+            const s = String(url || '').trim();
+            if (!s) return '#';
+            if (/^https?:\/\//i.test(s) || /^mailto:/i.test(s) || /^tel:/i.test(s)) return s;
+            return '#';
+        }
+
+        function sanitizeDigitsOnly(str, maxLen = 12) {
+            return String(str ?? '').replace(/[^0-9]/g, '').slice(0, maxLen);
+        }
+
+        function getLocalYYYYMMDD(dateObj = new Date()) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getConfiguredAadhaarDigits() {
+            const v = parseInt(portalConfig.aadhaarDigitLength, 10);
+            return Number.isFinite(v) && v >= 4 && v <= 12 ? v : 12;
+        }
+
+        function getConfiguredMobileDigits() {
+            const v = parseInt(portalConfig.mobileDigitLength, 10);
+            return Number.isFinite(v) && v >= 6 && v <= 12 ? v : 10;
+        }
+
+        function getEffectiveDailyLimit() {
+            const v = parseInt(portalConfig.dailySlotLimit, 10);
+            return Number.isFinite(v) && v >= 1 && v <= 200 ? v : 20;
+        }
+
+        function formatConfiguredAadhaarDisplay(raw, len = 12) {
+            const digits = sanitizeDigitsOnly(raw, len);
+            return digits.replace(/(\d{4})(?=\d)/g, '$1-');
+        }
+
+        function isChildEnrollmentKey(key) {
+            return key === 'child' || key === 'youth5to18';
+        }
+
+        function parseHHMMToMinutes(str, fallback = 630) {
+            const m = String(str || '').match(/^(\d{1,2}):(\d{2})$/);
+            if (!m) return fallback;
+            const hh = Math.min(23, Math.max(0, parseInt(m[1], 10)));
+            const mm = Math.min(59, Math.max(0, parseInt(m[2], 10)));
+            return hh * 60 + mm;
+        }
+
+        function minutesToHHMM(mins) {
+            const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(mins)));
+            const hh = String(Math.floor(clamped / 60)).padStart(2, '0');
+            const mm = String(clamped % 60).padStart(2, '0');
+            return `${hh}:${mm}`;
+        }
+
+        function getBookingWindowMinutes() {
+            const startMins = parseHHMMToMinutes(portalConfig.bookingStartTime || "10:30", 10 * 60 + 30);
+            const endMins = parseHHMMToMinutes(portalConfig.bookingEndTime || "16:30", 16 * 60 + 30);
+            return endMins > startMins ? { startMins, endMins } : { startMins: 630, endMins: 990 };
+        }
+
+        function formatMinutesTo12HrEn(totalMins) {
+            const m = Math.round(totalMins);
+            let hh = Math.floor(m / 60);
+            const mm = String(m % 60).padStart(2, '0');
+            const ampm = hh >= 12 ? 'PM' : 'AM';
+            hh = hh % 12 || 12;
+            return `${String(hh).padStart(2, '0')}:${mm} ${ampm}`;
+        }
+
+        function formatMinutesTo12HrBn(totalMins) {
+            const m = Math.round(totalMins);
+            let hh = Math.floor(m / 60);
+            const mm = toBengaliNumber(String(m % 60).padStart(2, '0'));
+            const period = hh < 12 ? 'সকাল' : (hh < 16 ? 'দুপুর' : (hh < 19 ? 'বিকাল' : 'রাত'));
+            hh = hh % 12 || 12;
+            return `${period} ${toBengaliNumber(hh)}:${mm}`;
+        }
+
+        function generateDynamicTimeSlots(limit) {
+            const { startMins, endMins } = getBookingWindowMinutes();
+            const count = Math.max(1, limit || 20);
+            const step = (endMins - startMins) / count;
+            const list = [];
+            for (let i = 0; i < count; i++) {
+                const s = Math.round(startMins + i * step);
+                const e = Math.round(startMins + (i + 1) * step);
+                list.push(`${formatMinutesTo12HrEn(s)} - ${formatMinutesTo12HrEn(e)}`);
+            }
+            return list;
+        }
+
+        function isSlotTimePassedForDate(dateStr, slotIndex, totalSlots) {
+            const todayStr = getLocalYYYYMMDD(new Date());
+            if (dateStr !== todayStr) return false;
+            const now = new Date();
+            const nowMins = now.getHours() * 60 + now.getMinutes();
+            const { startMins, endMins } = getBookingWindowMinutes();
+            const step = (endMins - startMins) / Math.max(1, totalSlots || 1);
+            const slotEnd = startMins + (slotIndex + 1) * step;
+            return nowMins >= slotEnd;
+        }
+
+        function parseFeeAmount(feeStr, key = '') {
+            if (key === 'child' || key === 'youth5to18') return 0;
+            const bnToEn = String(feeStr || '').replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+            const m = bnToEn.match(/(\d+)/);
+            return m ? parseInt(m[1], 10) : 0;
+        }
+
+        function getSelectedServicesBreakdown() {
+            const docsData = portalConfig.uidaiDocsData || defaultUidaiDocsData;
+            const uniqueKeys = [...new Set(selectedServiceKeys.filter(k => k && docsData[k]))].slice(0, 3);
+            let totalAmount = 0;
+            const items = uniqueKeys.map(k => {
+                const info = docsData[k];
+                const feeNum = parseFeeAmount(info.fee, k);
+                totalAmount += feeNum;
+                const shortTitle = (info.title || '').replace(/^\d+\.\s*/, '').split('—')[0].trim();
+                const feeText = feeNum === 0 ? 'বিনামূল্যে (₹০)' : `₹${toBengaliNumber(feeNum)}`;
+                return { key: k, title: shortTitle, feeAmount: feeNum, feeText };
+            });
+            const totalText = totalAmount === 0 ? 'বিনামূল্যে (₹০)' : `₹${toBengaliNumber(totalAmount)}`;
+            return { items, totalAmount, totalText };
+        }
+
+        function handleServiceSlotChange(slotIdx, val) {
+            selectedServiceKeys[slotIdx] = val || '';
+            // ডুপ্লিকেট বা খালি স্লট পরিষ্কার রাখা
+            if (val) {
+                for (let i = 0; i < 3; i++) {
+                    if (i !== slotIdx && selectedServiceKeys[i] === val) {
+                        selectedServiceKeys[i] = '';
+                    }
+                }
+            }
+            renderMultiServiceCheckboxes();
+            syncAadhaarInputsWithService();
+        }
+
+        function toggleBookingServiceKey(key) {
+            if (selectedServiceKeys.includes(key)) {
+                selectedServiceKeys = selectedServiceKeys.filter(k => k !== key);
+            } else if (selectedServiceKeys.filter(Boolean).length < 3) {
+                selectedServiceKeys.push(key);
+            } else {
+                showToast("⚠️ সর্বোচ্চ ৩টি আপডেট একসাথে সিলেক্ট করা যাবে!");
+                return;
+            }
+            renderMultiServiceCheckboxes();
+            syncAadhaarInputsWithService();
+        }
+
+        function cleanOldBookings(arr) {
+            if (!Array.isArray(arr)) return [];
+            return arr.filter(b => b && b.token && !deletedBookingTokensSet.has(b.token));
+        }
+
+        function showChildOrYouthPopup(type) {
+            const popup = document.getElementById('youth-enrollment-popup');
+            if (!popup) return;
+            const t = portalI18n[currentPortalLang] || portalI18n.bn;
+            const badge = document.getElementById('youth-popup-badge');
+            const title = document.getElementById('youth-popup-title');
+            const msg = document.getElementById('youth-popup-message');
+            if (type === 'child') {
+                if (badge) badge.textContent = t.child05PopupBadge;
+                if (title) title.textContent = t.child05PopupTitle;
+                if (msg) msg.innerHTML = t.child05PopupHtml;
+            } else {
+                if (badge) badge.textContent = t.youth518PopupBadge;
+                if (title) title.textContent = t.youth518PopupTitle;
+                if (msg) msg.innerHTML = t.youth518PopupHtml;
+            }
+            popup.classList.remove('hidden');
+        }
+
+        function closeYouthEnrollmentPopup() {
+            document.getElementById('youth-enrollment-popup')?.classList.add('hidden');
+        }
+
+        function focusParentAadhaarFromPopup() {
+            closeYouthEnrollmentPopup();
+            const inp = document.getElementById('book-child-parent-aadhaar');
+            if (inp) {
+                inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                setTimeout(() => inp.focus(), 200);
+            }
+        }
+        /* ===== মিসিং ফাংশন সমাপ্ত ===== */
+
         function getVaultIDB() {
             if (vaultIdbPromise) return vaultIdbPromise;
             vaultIdbPromise = new Promise((resolve, reject) => {
@@ -1358,6 +1732,12 @@
 
         const portalI18n = {
             bn: {
+                marqueeText: "📢 স্বাগতম AADHAAR ENROLLMENT CENTER CDPO OFFICE AMARPUR-এর অফিসিয়াল পোর্টালে • শুধুমাত্র হোয়াটসঅ্যাপে মেসেজের মাধ্যমে যোগাযোগ করবেন (7628852177), কল করবেন না • শনি ও রবিবার এবং সরকারি ছুটির দিনে অফিস বন্ধ থাকে • জরুরি বিজ্ঞপ্তি: একটি আধার নম্বর দিয়ে দিনে সর্বোচ্চ ১টি বুকিং করা যাবে এবং এক বুকিংয়ে সর্বোচ্চ ৩টি আপডেট সিলেক্ট করা যাবে।",
+                heroAddress: "অমরপুর, গোমতী জেলা, ত্রিপুরা (Amarpur, Gomati District, Tripura)",
+                docFinderSub: "নিচের যেকোনো সেবার বাটনে ক্লিক করলে প্রয়োজনীয় বৈধ নথির তালিকা, নির্ধারিত সরকারি চার্জ এবং বিশেষ নির্দেশনা নিচে প্রদর্শিত হবে।",
+                docEditBtn: "ডকুমেন্ট এডিট / অ্যাড",
+                multiServiceHint: "• নিচের ৩টি ঘর থেকে আপনার প্রয়োজনমতো ১টি, ২টি অথবা ৩টি আপডেট (যেমন: নাম, মোবাইল নম্বর, জন্ম তারিখ) আলাদাভাবে বেছে নিন:",
+                freeFeeText: "বিনামূল্যে (₹০)",
                 navSub: "অফিসিয়াল অ্যাপয়েন্টমেন্ট ও তথ্য পোর্টাল",
                 navBookBtn: "স্লট বুকিং",
                 menuHome: "হোম পেজ",
@@ -1366,6 +1746,15 @@
                 menuWa: "হোয়াটসঅ্যাপ মেসেজ (কল নিষেধ)",
                 menuChecklist: "বুকিং তালিকা ও চেকলিস্ট",
                 menuSettings: "সেটিং ও ইনফো আপডেট",
+                menuVault: "অফিস ফাইল লকার",
+                menuTrack: "বুকিং স্ট্যাটাস ও অ্যাপয়েন্টমেন্ট স্লিপ ডাউনলোড",
+                menuCalendar: "লাইভ স্লট ক্যালেন্ডার প্রিভিউ",
+                menuForms: "অফিসিয়াল ফর্ম ডাউনলোড কর্নার",
+                menuFaq: "সাধারণ জিজ্ঞাসা (FAQ)",
+                heroTrackBtn: "বুকিং স্ট্যাটাস ও অ্যাপয়েন্টমেন্ট স্লিপ ডাউনলোড",
+                heroCalendarBtn: "লাইভ স্লট ক্যালেন্ডার প্রিভিউ",
+                heroVaultBtn: "অফিস ফাইল লকার",
+                floatingVaultLabel: "অফিস ফাইল লকার",
                 heroBadge: "অফিসিয়াল অনলাইন পোর্টাল",
                 heroNoticeHeading: "জরুরি বিজ্ঞপ্তি স্লাইডশো:",
                 heroContactPrefix: "• যোগাযোগ নম্বর:",
@@ -1388,13 +1777,28 @@
                 catYouth5to18: "৫ থেকে ১৮ ( 5-18 years )",
                 backHomeBtn: "হোম পেজে ফিরে যান",
                 bookingFormHeading: "অ্যাপয়েন্টমেন্ট স্লট বুকিং ফর্ম",
+                bookingIntro: "একটি আধার নম্বর দিয়ে দিনে সর্বোচ্চ ১টি বুকিং করা যাবে। বুকিংয়ের সময় সর্বোচ্চ ৩টি আপডেট একসাথে সিলেক্ট করতে পারবেন।",
+                bookingHeaderLimit: "অনলাইন স্লট বুকিং (আগামী ১৬ দিন ও দৈনিক ২০ জন লিমিট)",
                 btnManageFields: "ফিল্ড যোগ / ডিলিট করুন",
                 btnEditBookingInfo: "বুকিং তথ্য ও লিমিট এডিট করুন",
                 labelSelectService: "সেবার ধরন নির্বাচন করুন (সর্বোচ্চ ৩টি সিলেক্ট করতে পারবেন) *",
+                serviceSlot1: "আপডেট ১ (বাধ্যতামূলক) *",
+                serviceSlot2: "আপডেট ২ (ঐচ্ছিক)",
+                serviceSlot3: "আপডেট ৩ (ঐচ্ছিক)",
+                selectRequired: "-- নির্বাচন করুন --",
+                selectNone: "-- কোনোটি নয় --",
+                selectedBadgePrefix: "নির্বাচিত:",
                 labelSelectDate: "তারিখ নির্বাচন করুন (আগামী ১৬ দিন) *",
                 submitBookingBtn: "অ্যাপয়েন্টমেন্ট কনফার্ম ও পিডিএফ স্লিপ জেনারেট করুন",
                 footerWaPrefix: "হোয়াটসঅ্যাপ সাপোর্ট:",
                 footerWaSuffix: "(শুধুমাত্র মেসেজ করবেন, কল করবেন না)",
+                fieldLabelName: "আবেদনকারীর পূর্ণ নাম",
+                fieldLabelParent: "পিতা/স্বামী/মাতার নাম",
+                fieldLabelPhone: "মোবাইল / হোয়াটসঅ্যাপ নম্বর",
+                fieldLabelAddress: "ঠিকানা (গ্রাম / ওয়ার্ড / এলাকা ও পিনকোড)",
+                fieldPhName: "যেমন: রাহুল দেববর্মা",
+                fieldPhParent: "যেমন: সুশীল দেববর্মা / মমতা দেববর্মা",
+                fieldPhAddress: "যেমন: অমরপুর, গোমতী জেলা, ত্রিপুরা - ৭৯৯১০১",
                 child05PopupBadge: "০ থেকে ৫ বছর নতুন এনরোলমেন্ট",
                 child05PopupTitle: "শিশুর নতুন আধার কার্ড করতে বাবা-মায়ের আধার কার্ড ও আপডেট লাগবে",
                 child05PopupHtml: `
@@ -1408,6 +1812,12 @@
                 popupConfirmBtn: "ঠিক আছে, বাবা-মায়ের আধার নম্বর লিখব"
             },
             en: {
+                marqueeText: "📢 Welcome to the official portal of AADHAAR ENROLLMENT CENTER CDPO OFFICE AMARPUR • Contact via WhatsApp message only (7628852177), do not call • Office remains closed on Saturday, Sunday & Govt Holidays • Notice: Max 1 booking per Aadhaar per day & up to 3 updates per booking.",
+                heroAddress: "Amarpur, Gomati District, Tripura",
+                docFinderSub: "Click on any service button below to view the required valid documents, official government fees, and special instructions.",
+                docEditBtn: "Edit / Add Docs",
+                multiServiceHint: "• Choose 1, 2, or up to 3 updates (e.g., Name, Mobile Number, Date of Birth) separately from the 3 boxes below:",
+                freeFeeText: "Free (₹0)",
                 navSub: "Official Appointment & Information Portal",
                 navBookBtn: "Book Slot",
                 menuHome: "Home Page",
@@ -1416,6 +1826,15 @@
                 menuWa: "WhatsApp Message (No Calls)",
                 menuChecklist: "Booking List & Checklist",
                 menuSettings: "Settings & Info Update",
+                menuVault: "Office File Locker",
+                menuTrack: "Booking Status & Appointment Slip Download",
+                menuCalendar: "Live Slot Calendar Preview",
+                menuForms: "Official Form Download Corner",
+                menuFaq: "FAQ",
+                heroTrackBtn: "Booking Status & Appointment Slip Download",
+                heroCalendarBtn: "Live Slot Calendar Preview",
+                heroVaultBtn: "Office File Locker",
+                floatingVaultLabel: "Office File Locker",
                 heroBadge: "Official Online Portal",
                 heroNoticeHeading: "Important Notice Slideshow:",
                 heroContactPrefix: "• Contact Number:",
@@ -1438,13 +1857,28 @@
                 catYouth5to18: "5-18 years Enrollment",
                 backHomeBtn: "Back to Home Page",
                 bookingFormHeading: "Appointment Slot Booking Form",
+                bookingIntro: "Maximum 1 booking per Aadhaar number per day. You can select up to 3 updates in a single booking.",
+                bookingHeaderLimit: "Online Slot Booking (Next 16 Days & Daily Limit 20)",
                 btnManageFields: "Add / Delete Fields",
                 btnEditBookingInfo: "Edit Booking Info & Limit",
                 labelSelectService: "Select Service Types (Max 3 Updates) *",
+                serviceSlot1: "Update 1 (Required) *",
+                serviceSlot2: "Update 2 (Optional)",
+                serviceSlot3: "Update 3 (Optional)",
+                selectRequired: "-- Select --",
+                selectNone: "-- None --",
+                selectedBadgePrefix: "Selected:",
                 labelSelectDate: "Select Date (Next 16 Days) *",
                 submitBookingBtn: "Confirm Appointment & Generate PDF Slip",
                 footerWaPrefix: "WhatsApp Support:",
                 footerWaSuffix: "(Message only, do not call)",
+                fieldLabelName: "Applicant's Full Name",
+                fieldLabelParent: "Father / Husband / Mother's Name",
+                fieldLabelPhone: "Mobile / WhatsApp Number",
+                fieldLabelAddress: "Address (Village / Ward / Area & Pincode)",
+                fieldPhName: "e.g., Rahul Debbarma",
+                fieldPhParent: "e.g., Sushil Debbarma",
+                fieldPhAddress: "e.g., Amarpur, Gomati District, Tripura - 799101",
                 child05PopupBadge: "0 to 5 Years New Enrollment",
                 child05PopupTitle: "Parents' Updated Aadhaar Required for Child's New Aadhaar",
                 child05PopupHtml: `
@@ -1458,6 +1892,12 @@
                 popupConfirmBtn: "OK, I will enter Parent's Aadhaar Number"
             },
             hi: {
+                marqueeText: "📢 AADHAAR ENROLLMENT CENTER CDPO OFFICE AMARPUR के आधिकारिक पोर्टल में आपका स्वागत है • केवल व्हाट्सएप संदेश द्वारा संपर्क करें (7628852177), कॉल न करें • शनिवार, रविवार और सरकारी छुट्टियों में कार्यालय बंद रहता है • सूचना: एक आधार नंबर से दिन में अधिकतम 1 बुकिंग और एक बुकिंग में अधिकतम 3 अपडेट।",
+                heroAddress: "अमरपुर, गोमती जिला, त्रिपुरा (Amarpur, Gomati District, Tripura)",
+                docFinderSub: "आवश्यक वैध दस्तावेजों की सूची, निर्धारित सरकारी शुल्क और विशेष निर्देश देखने के लिए नीचे किसी भी सेवा बटन पर क्लिक करें।",
+                docEditBtn: "दस्तावेज़ एडिट / जोड़ें",
+                multiServiceHint: "• नीचे दिए गए 3 बॉक्स से अपनी आवश्यकतानुसार 1, 2 या अधिकतम 3 अपडेट (जैसे: नाम, मोबाइल नंबर, जन्म तिथि) अलग-अलग चुनें:",
+                freeFeeText: "निःशुल्क (₹0)",
                 navSub: "आधिकारिक अपॉइंटमेंट एवं सूचना पोर्टल",
                 navBookBtn: "स्लॉट बुकिंग",
                 menuHome: "होम पेज",
@@ -1466,6 +1906,15 @@
                 menuWa: "व्हाट्सएप संदेश (कॉल न करें)",
                 menuChecklist: "बुकिंग सूची और चेकलिस्ट",
                 menuSettings: "सेटिंग और जानकारी अपडेट",
+                menuVault: "ऑफिस फाइल लॉकर",
+                menuTrack: "बुकिंग स्टेटस व अपॉइंटमेंट स्लिप डाउनलोड",
+                menuCalendar: "लाइव स्लॉट कैलेंडर प्रीव्यू",
+                menuForms: "आधिकारिक फॉर्म डाउनलोड कॉर्नर",
+                menuFaq: "सामान्य प्रश्न (FAQ)",
+                heroTrackBtn: "बुकिंग स्टेटस व अपॉइंटमेंट स्लिप डाउनलोड",
+                heroCalendarBtn: "लाइव स्लॉट कैलेंडर प्रीव्यू",
+                heroVaultBtn: "ऑफिस फाइल लॉकर",
+                floatingVaultLabel: "ऑफिस फाइल लॉकर",
                 heroBadge: "आधिकारिक ऑनलाइन पोर्टल",
                 heroNoticeHeading: "जरूरी सूचना स्लाइडशो:",
                 heroContactPrefix: "• संपर्क नंबर:",
@@ -1488,13 +1937,28 @@
                 catYouth5to18: "5 से 18 ( 5-18 years )",
                 backHomeBtn: "होम पेज पर वापस जाएं",
                 bookingFormHeading: "अपॉइंटमेंट स्लॉट बुकिंग फॉर्म",
+                bookingIntro: "एक आधार नंबर से दिन में अधिकतम 1 बुकिंग की जा सकती है। एक बुकिंग में अधिकतम 3 अपडेट चुन सकते हैं।",
+                bookingHeaderLimit: "ऑनलाइन स्लॉट बुकिंग (अगले 16 दिन व दैनिक लिमिट 20)",
                 btnManageFields: "फील्ड जोड़ें / हटाएं",
                 btnEditBookingInfo: "बुकिंग जानकारी और लिमिट एडिट करें",
                 labelSelectService: "सेवा का प्रकार चुनें (अधिकतम 3 अपडेट) *",
+                serviceSlot1: "अपडेट 1 (अनिवार्य) *",
+                serviceSlot2: "अपडेट 2 (वैकल्पिक)",
+                serviceSlot3: "अपडेट 3 (वैकल्पिक)",
+                selectRequired: "-- चुनें --",
+                selectNone: "-- कोई नहीं --",
+                selectedBadgePrefix: "चयनित:",
                 labelSelectDate: "तारीख चुनें (अगले 16 दिन) *",
                 submitBookingBtn: "अपॉइंटमेंट कन्फर्म करें और PDF स्लिप जनरेट करें",
                 footerWaPrefix: "व्हाट्सएप सहायता:",
                 footerWaSuffix: "(केवल संदेश भेजें, कॉल न करें)",
+                fieldLabelName: "आवेदक का पूरा नाम",
+                fieldLabelParent: "पिता / पति / माता का नाम",
+                fieldLabelPhone: "मोबाइल / व्हाट्सएप नंबर",
+                fieldLabelAddress: "पता (गांव / वार्ड / क्षेत्र और पिनकोड)",
+                fieldPhName: "जैसे: राहुल देवबर्मा",
+                fieldPhParent: "जैसे: सुशील देवबर्मा",
+                fieldPhAddress: "जैसे: अमरपुर, गोमती जिला, त्रिपुरा - 799101",
                 child05PopupBadge: "0 से 5 वर्ष नया नामांकन",
                 child05PopupTitle: "बच्चे का नया आधार बनाने के लिए माता-पिता का अपडेटेड आधार आवश्यक है",
                 child05PopupHtml: `
@@ -1532,6 +1996,14 @@
             setTxt('menu-wa-text', t.menuWa);
             setTxt('menu-checklist-text', t.menuChecklist);
             setTxt('menu-settings-text', t.menuSettings);
+            setTxt('menu-vault-text', t.menuVault);
+            setTxt('menu-track-text', t.menuTrack);
+            setTxt('menu-calendar-text', t.menuCalendar);
+            setTxt('menu-forms-text', t.menuForms);
+            setTxt('menu-faq-text', t.menuFaq);
+            setTxt('hero-track-btn-text', t.heroTrackBtn);
+            setTxt('hero-calendar-btn-text', t.heroCalendarBtn);
+            setTxt('hero-vault-btn-text', t.heroVaultBtn);
             setTxt('hero-badge-text', t.heroBadge);
             setTxt('hero-notice-heading', t.heroNoticeHeading);
             setTxt('hero-contact-prefix', t.heroContactPrefix);
@@ -1554,6 +2026,8 @@
             setTxt('cat-label-youth5to18', t.catYouth5to18);
             setTxt('back-home-btn-text', t.backHomeBtn);
             setTxt('booking-form-heading', t.bookingFormHeading);
+            setTxt('booking-intro-text', t.bookingIntro);
+            setTxt('booking-header-limit-badge', t.bookingHeaderLimit);
             setTxt('btn-manage-fields-text', t.btnManageFields);
             setTxt('btn-edit-booking-info-text', t.btnEditBookingInfo);
             setTxt('label-select-service', t.labelSelectService);
@@ -1562,368 +2036,41 @@
             setTxt('footer-wa-prefix', t.footerWaPrefix);
             setTxt('footer-wa-suffix', t.footerWaSuffix);
             setTxt('youth-popup-confirm-btn', t.popupConfirmBtn);
-        }
+            setTxt('marquee-text', t.marqueeText);
+            setTxt('hero-office-address', t.heroAddress);
+            setTxt('doc-finder-sub', t.docFinderSub);
+            setTxt('doc-edit-btn-text', t.docEditBtn);
+            setTxt('floating-vault-label-text', t.floatingVaultLabel);
+            setTxt('multi-service-hint-text', t.multiServiceHint);
 
-        const standardFieldDefinitions = [
-            { key: 'name', inputId: 'book-name', label: 'আবেদনকারীর পূর্ণ নাম', placeholder: 'যেমন: রাহুল দেববর্মা', type: 'text', fullWidth: false },
-            { key: 'parentGuardianName', inputId: 'book-parent-guardian-name', label: 'পিতা/স্বামী/মাতার নাম', placeholder: 'যেমন: সুশীল দেববর্মা / মমতা দেববর্মা', type: 'text', fullWidth: false },
-            { key: 'phone', inputId: 'book-phone', label: 'মোবাইল / হোয়াটসঅ্যাপ নম্বর', placeholder: 'মোবাইল নম্বর লিখুন', type: 'tel', fullWidth: false },
-            { key: 'address', inputId: 'book-address', label: 'ঠিকানা (গ্রাম / ওয়ার্ড / এলাকা ও পিনকোড)', placeholder: 'যেমন: অমরপুর, গোমতী জেলা, ত্রিপুরা - ৭৯৯১০১', type: 'text', fullWidth: false }
-        ];
-
-        const bengaliDigitsMap = { '0': '০', '1': '১', '2': '২', '3': '৩', '4': '৪', '5': '৫', '6': '৬', '7': '৭', '8': '৮', '9': '৯' };
-        const engDigitsMap = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' };
-
-        function toBengaliNumber(numOrStr) {
-            return String(numOrStr).replace(/[0-9]/g, d => bengaliDigitsMap[d] || d);
-        }
-
-        /* ফি টেক্সট থেকে টাকার অঙ্ক (Numeric) বের করা */
-        function parseFeeAmount(feeStr, serviceKey) {
-            if (serviceKey === 'child' || serviceKey === 'youth5to18') return 0;
-            const s = String(feeStr || '').replace(/[০-৯]/g, d => engDigitsMap[d] || d);
-            if (s.includes('বিনামূল্যে') && !s.match(/₹\s*[1-9]/)) return 0;
-            const match = s.match(/₹\s*(\d+)/) || s.match(/(\d+)\s*টাকা/);
-            if (match && match[1]) return parseInt(match[1], 10);
-            if (serviceKey === 'biometric') return 125;
-            return 75;
-        }
-
-        function sanitizeDigitsOnly(val, maxLen) {
-            return String(val || '').replace(/[^0-9]/g, '').slice(0, maxLen);
-        }
-
-        function formatConfiguredAadhaarDisplay(rawVal, digitLen) {
-            const digits = sanitizeDigitsOnly(rawVal, digitLen);
-            if (!digits) return "";
-            if (digits.length === 12) {
-                return `${digits.slice(0, 4)}-${digits.slice(4, 8)}-${digits.slice(8, 12)}`;
-            }
-            return digits;
-        }
-
-        function formatMinutesTo12HrBn(totalMins) {
-            const clamped = Math.max(0, Math.min(24 * 60, Math.round(totalMins)));
-            const hour24 = Math.floor(clamped / 60);
-            const mins = clamped % 60;
-            const periodBn = hour24 < 12 ? 'সকাল' : (hour24 < 16 ? 'দুপুর' : 'বিকাল');
-            let hour12 = hour24 % 12;
-            if (hour12 === 0) hour12 = 12;
-            const hh = String(hour12).padStart(2, '0');
-            const mm = String(mins).padStart(2, '0');
-            return `${periodBn} ${toBengaliNumber(hh)}:${toBengaliNumber(mm)}`;
-        }
-
-        function formatMinutesTo12HrEn(totalMins) {
-            const clamped = Math.max(0, Math.min(24 * 60, Math.round(totalMins)));
-            const hour24 = Math.floor(clamped / 60);
-            const mins = clamped % 60;
-            const period = hour24 < 12 ? 'AM' : 'PM';
-            let hour12 = hour24 % 12;
-            if (hour12 === 0) hour12 = 12;
-            const hh = String(hour12).padStart(2, '0');
-            const mm = String(mins).padStart(2, '0');
-            return `${toBengaliNumber(hh)}:${toBengaliNumber(mm)} ${period}`;
-        }
-
-        function parseHHMMToMinutes(timeStr, fallbackMins) {
-            if (!timeStr || typeof timeStr !== 'string') return fallbackMins;
-            const parts = timeStr.trim().split(':');
-            if (parts.length < 2) return fallbackMins;
-            const h = parseInt(parts[0], 10);
-            const m = parseInt(parts[1], 10);
-            if (!Number.isFinite(h) || !Number.isFinite(m) || h < 0 || h > 23 || m < 0 || m > 59) return fallbackMins;
-            return h * 60 + m;
-        }
-
-        function minutesToHHMM(totalMins) {
-            const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(totalMins)));
-            const h = String(Math.floor(clamped / 60)).padStart(2, '0');
-            const m = String(clamped % 60).padStart(2, '0');
-            return `${h}:${m}`;
-        }
-
-        function getBookingWindowMinutes() {
-            const defaultStart = 10 * 60 + 30;
-            const defaultEnd = 16 * 60 + 30;
-            let startMins = parseHHMMToMinutes(portalConfig.bookingStartTime, defaultStart);
-            let endMins = parseHHMMToMinutes(portalConfig.bookingEndTime, defaultEnd);
-            if (endMins <= startMins) endMins = Math.min(24 * 60, startMins + 60);
-            return { startMins, endMins };
-        }
-
-        function generateDynamicTimeSlots(limit) {
-            const count = Math.max(1, Math.min(200, parseInt(limit, 10) || 20));
-            const { startMins, endMins } = getBookingWindowMinutes();
-            const totalWindow = endMins - startMins;
-            const stepMins = totalWindow / count;
-
-            const slots = [];
-            for (let i = 0; i < count; i++) {
-                const slotStart = startMins + i * stepMins;
-                const slotEnd = (i === count - 1) ? endMins : (startMins + (i + 1) * stepMins);
-                const slotNoBn = toBengaliNumber(String(i + 1).padStart(2, '0'));
-                const startStr = formatMinutesTo12HrBn(slotStart);
-                const endStr = formatMinutesTo12HrBn(slotEnd);
-                slots.push(`স্লট ${slotNoBn} • ${startStr} - ${endStr}`);
-            }
-            return slots;
-        }
-
-        function getSlotEndMinutesFromIndex(slotIndexZeroBased, totalSlotsCount) {
-            const count = Math.max(1, Math.min(200, parseInt(totalSlotsCount, 10) || 20));
-            const { startMins, endMins } = getBookingWindowMinutes();
-            const totalWindow = endMins - startMins;
-            const stepMins = totalWindow / count;
-            return (slotIndexZeroBased === count - 1)
-                ? endMins
-                : Math.round(startMins + (slotIndexZeroBased + 1) * stepMins);
-        }
-
-        function isSlotTimePassedForDate(dateStr, slotIndexZeroBased, totalSlotsCount) {
-            if (!dateStr) return false;
-            const todayStr = getLocalYYYYMMDD(new Date());
-            if (dateStr < todayStr) return true;
-            if (dateStr > todayStr) return false;
-
-            const now = new Date();
-            const currentMinutesOfDay = now.getHours() * 60 + now.getMinutes();
-            const slotEndMinutes = getSlotEndMinutesFromIndex(slotIndexZeroBased, totalSlotsCount);
-            return currentMinutesOfDay >= slotEndMinutes;
-        }
-
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-        let isCloudReady = false;
-        let pendingBookingsMap = new Map();
-        let deletedBookingTokensSet = new Set();
-        let unsubConfig = null;
-        let unsubBookings = null;
-        let unsubVault = null;
-        let activeDocCatKey = 'name';
-
-        function escapeHTML(str) {
-            if (typeof str !== 'string') return '';
-            return str.replace(/[&<>'"]/g, tag => ({
-                '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
-            }[tag]));
-        }
-
-        function sanitizeURL(url) {
-            if (!url) return '#';
-            const trimmed = url.trim();
-            if (/^https?:\/\//i.test(trimmed)) return escapeHTML(trimmed);
-            return escapeHTML('https://' + trimmed);
-        }
-
-        function getLocalYYYYMMDD(dateObj = new Date()) {
-            const year = dateObj.getFullYear();
-            const month = String(dateObj.getMonth() + 1).padStart(2, '0');
-            const day = String(dateObj.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
-
-        function cleanOldBookings(records) {
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            return records.filter(item => {
-                if (!item || !item.date) return false;
-                const bookingDate = new Date(item.date + 'T00:00:00');
-                const diffDays = (today.getTime() - bookingDate.getTime()) / (1000 * 3600 * 24);
-                return diffDays <= 365;
+            // ডকুমেন্ট কার্ডের চার্জ ব্যাজগুলো নির্বাচিত ভাষায় আপডেট করা
+            ['name', 'dob', 'gender', 'address', 'biometric', 'mobile', 'email', 'child', 'youth5to18'].forEach(k => {
+                const el = document.getElementById(`badge-fee-${k}`);
+                if (!el) return;
+                if (k === 'child' || k === 'youth5to18') {
+                    el.textContent = t.freeFeeText;
+                } else {
+                    const num = k === 'biometric' ? 125 : 75;
+                    el.textContent = lang === 'bn' ? `₹${toBengaliNumber(num)}` : `₹${num}`;
+                }
             });
+
+            // ফর্মের ফিল্ড ও ড্রপডাউনগুলো নির্বাচিত ভাষায় রি-রেন্ডার করা
+            renderStandardBookingFields();
+            renderMultiServiceCheckboxes();
+            syncAadhaarInputsWithService();
         }
-
-        const defaultUidaiDocsData = {
-            name: {
-                title: "১. নাম (Name) আপডেট — Demographic Update",
-                fee: "₹৭৫ টাকা (Demographic Update চার্জ)",
-                subtitle: "Madhyamik Certificate, Voter ID বা Caste Certificate দিয়ে নাম আপডেট করুন:",
-                docs: [
-                    "Madhyamik Certificate (মাধ্যমিক সার্টিফিকেট)",
-                    "ভোটার আইডি কার্ড (Voter ID Card)",
-                    "Marriage Certificate (বিবাহ শংসাপত্র)",
-                    "Caste Certificate (ST, SC, OBC সার্টিফিকেট)"
-                ],
-                note: "এই ডকুমেন্ট লিস্টে যদি আপনাদের কোনো ডকুমেন্ট না থাকে, আপনি যেটা আপডেট করবেন নাম বা ঠিকানা date of birth ওই অপশনে ক্লিক করে বুকিং করে নিতে পারেন এবং পরবর্তী সময়ে অফিসে এসে গাইডলাইন অনুসারে অন্য বৈধ ডকুমেন্ট দিয়ে আপডেট করতে পারবেন।"
-            },
-            dob: {
-                title: "২. জন্ম তারিখ (Date of Birth) সংশোধন — Demographic Update",
-                fee: "₹৭৫ টাকা (Demographic Update চার্জ)",
-                subtitle: "সঠিক জন্ম তারিখ প্রমাণের জন্য নথি:",
-                docs: [
-                    "সরকারি জন্ম শংসাপত্র (Birth Certificate)",
-                    "মাধ্যমিক বা স্বীকৃত বোর্ডের সার্টিফিকেট",
-                    "পাসপোর্ট বা রাজ্য সরকারের ফটো আইডি"
-                ],
-                note: "এই ডকুমেন্ট লিস্টে যদি আপনাদের কোনো ডকুমেন্ট না থাকে, আপনি যেটা আপডেট করবেন নাম বা ঠিকানা date of birth ওই অপশনে ক্লিক করে বুকিং করে নিতে পারেন এবং পরবর্তী সময়ে অফিসে এসে গাইডলাইন অনুসারে অন্য বৈধ ডকুমেন্ট দিয়ে আপডেট করতে পারবেন।"
-            },
-            gender: {
-                title: "৩. জেন্ডার (Gender) আপডেট — Demographic Update",
-                fee: "₹৭৫ টাকা (Demographic Update চার্জ)",
-                subtitle: "লিঙ্গ (Male / Female / Transgender) সংশোধন বা আপডেটের জন্য নথি:",
-                docs: [
-                    "প্রথমবার জেন্ডার সংশোধনের ক্ষেত্রে কোনো ডকুমেন্টের প্রয়োজন নেই (শুধুমাত্র মূল আধার কার্ড ও উপস্থিতি আবশ্যক)",
-                    "সরকারি জন্ম শংসাপত্র (Birth Certificate) বা মাধ্যমিক সার্টিফিকেট",
-                    "ভোটার আইডি কার্ড (Voter ID) বা পাসপোর্ট",
-                    "মেডিকেল সার্টিফিকেট / রাজ্য বা কেন্দ্রীয় সরকারের ট্রান্সজেন্ডার আইডি কার্ড (প্রযোজ্য ক্ষেত্রে)"
-                ],
-                note: "প্রথমবার জেন্ডার আপডেটের জন্য আলাদা কোনো কাগজপত্র ছাড়াই মূল কার্ড সাথে আনুন। পরবর্তী সংশোধনের ক্ষেত্রে বৈধ সরকারি শংসাপত্র প্রয়োজন হবে।"
-            },
-            address: {
-                title: "৪. ঠিকানা (Address) আপডেট — Demographic Update",
-                fee: "₹৭৫ টাকা (Demographic Update চার্জ)",
-                subtitle: "বর্তমান ঠিকানা বা স্বামীর বাড়িতে ঠিকানা বদলাতে ভোটার কার্ড ও শংসাপত্র:",
-                docs: [
-                    "ভোটার আইডি কার্ড (Voter ID Card) - ঠিকানা প্রমাণের জন্য প্রধান ডকুমেন্ট",
-                    "Marriage Certificate (বিবাহ শংসাপত্র) - মহিলাদের ঠিকানা পরিবর্তনে",
-                    "Caste Certificate (ST, SC, OBC সার্টিফিকেট)",
-                    "PRTC / স্থায়ী বাসিন্দা শংসাপত্র"
-                ],
-                note: "এই ডকুমেন্ট লিস্টে যদি আপনাদের কোনো ডকুমেন্ট না থাকে, আপনি যেটা আপডেট করবেন নাম বা ঠিকানা date of birth ওই অপশনে ক্লিক করে বুকিং করে নিতে পারেন এবং পরবর্তী সময়ে অফিসে এসে গাইডলাইন অনুসারে অন্য বৈধ ডকুমেন্ট দিয়ে আপডেট করতে পারবেন।"
-            },
-            biometric: {
-                title: "৫. বায়োমেট্রিক আপডেট (Biometric Update)",
-                fee: "₹১২৫ টাকা (Biometric Update চার্জ • ৫ ও ১৫ বছর শিশুদের জন্য বিনামূল্যে ₹০)",
-                subtitle: "আঙুলের ছাপ, ছবি ও আইরিশ হালনাগাদ:",
-                docs: [
-                    "৫ বছর ও ১৫ বছর বয়সে শিশুদের বাধ্যতামূলক বায়োমেট্রিক আপডেট (বিনামূল্যে ₹০)",
-                    "প্রাপ্তবয়স্কদের ছবি, আঙুলের ছাপ বা চোখের মণি পরিবর্তনের জন্য মূল কার্ড সাথে আনুন (চার্জ ₹১২৫)"
-                ],
-                note: "এই ডকুমেন্ট লিস্টে যদি আপনাদের কোনো ডকুমেন্ট না থাকে, আপনি যেটা আপডেট করবেন নাম বা ঠিকানা date of birth ওই অপশনে ক্লিক করে বুকিং করে নিতে পারেন এবং পরবর্তী সময়ে অফিসে এসে গাইডলাইন অনুসারে অন্য বৈধ ডকুমেন্ট দিয়ে আপডেট করতে পারবেন।"
-            },
-            mobile: {
-                title: "৬. মোবাইল নম্বর আপডেট — Demographic Update",
-                fee: "₹৭৫ টাকা (Demographic Update চার্জ)",
-                subtitle: "মোবাইল নম্বর লিংক বা পরিবর্তনের জন্য:",
-                docs: [
-                    "কোনো কাগজপত্রের প্রয়োজন নেই",
-                    "শুধুমাত্র আপনার কার্ড এবং সচল মোবাইল ফোনটি সাথে আনুন"
-                ],
-                note: "এই ডকুমেন্ট লিস্টে যদি আপনাদের কোনো ডকুমেন্ট না থাকে, আপনি যেটা আপডেট করবেন নাম বা ঠিকানা date of birth ওই অপশনে ক্লিক করে বুকিং করে নিতে পারেন এবং পরবর্তী সময়ে অফিসে এসে গাইডলাইন অনুসারে অন্য বৈধ ডকুমেন্ট দিয়ে আপডেট করতে পারবেন।"
-            },
-            email: {
-                title: "৭. ইমেইল আইডি (Email ID) আপডেট — Demographic Update",
-                fee: "₹৭৫ টাকা (Demographic Update চার্জ)",
-                subtitle: "ইমেইল আইডি লিংক বা পরিবর্তনের জন্য:",
-                docs: [
-                    "কোনো কাগজপত্রের প্রয়োজন নেই",
-                    "শুধুমাত্র আপনার কার্ড এবং সচল ইমেইল আইডি (OTP ভেরিফিকেশনের জন্য) সাথে আনুন"
-                ],
-                note: "এই ডকুমেন্ট লিস্টে যদি আপনাদের কোনো ডকুমেন্ট না থাকে, আপনি যেটা আপডেট করবেন নাম বা ঠিকানা date of birth ওই অপশনে ক্লিক করে বুকিং করে নিতে পারেন এবং পরবর্তী সময়ে অফিসে এসে গাইডলাইন অনুসারে অন্য বৈধ ডকুমেন্ট দিয়ে আপডেট করতে পারবেন।"
-            },
-            child: {
-                title: "৮. শিশুদের নতুন এনরোলমেন্ট (০ - ৫ বছর)",
-                fee: "সম্পূর্ণ বিনামূল্যে (₹০ টাকা)",
-                subtitle: "০–৫ বছর বয়সে নতুন আধার কার্ড করার আবশ্যক শর্ত ও নথি:",
-                docs: [
-                    "ওই বয়স অনুসারে নতুন আধার কার্ড করতে গেলে মা-বাবার আধার কার্ড আপডেট থাকতে হবে",
-                    "মা-বাবার আধার কার্ডে বায়োমেট্রিক ও ঠিকানা আপডেট থাকতে হবে",
-                    "বাবার নাম ও মার নাম যাতে বাচ্চার বার্থ সার্টিফিকেট (Birth Certificate)-এর সাথে মিল থাকে",
-                    "শিশুর মূল জন্ম শংসাপত্র (Original Birth Certificate) ও পিতা বা মাতার উপস্থিতি আবশ্যক"
-                ],
-                note: "০–৫ বছর বয়সে নতুন আধার কার্ড করতে গেলে মা-বাবার আধার কার্ডে বায়োমেট্রিক ও ঠিকানা আপডেট থাকতে হবে এবং বাবার নাম ও মার নাম বাচ্চার বার্থ সার্টিফিকেটের সাথে মিল থাকতে হবে।"
-            },
-            youth5to18: {
-                title: "৯. ৫ থেকে ১৮ ( 5-18 years ) নতুন আধার কার্ড এনরোলমেন্ট",
-                fee: "সম্পূর্ণ বিনামূল্যে (₹০ টাকা)",
-                subtitle: "৫ থেকে ১৮ ( 5-18 years ) বয়সীদের নতুন আধার কার্ড এনরোল করতে বাবা-মায়ের আধার নম্বর ও প্রয়োজনীয় নথি:",
-                docs: [
-                    "বাবা বা মায়ের আধার নম্বর আবশ্যক",
-                    "শিশু/শিক্ষার্থীর জন্ম শংসাপত্র বা স্কুল আইডি / শংসাপত্র",
-                    "আবেদনের সময় বাবা বা মায়ের মধ্যে একজনকে উপস্থিত থাকতে হবে"
-                ],
-                note: "৫ থেকে ১৮ ( 5-18 years ) নতুন আধার কার্ড করতে বাবা-মায়ের আধার নম্বর লাগবে।"
-            }
-        };
-
-        const defaultPortalConfig = {
-            officeName: "AADHAAR ENROLLMENT CENTER CDPO OFFICE AMARPUR",
-            officeAddress: "অমরপুর, গোমতী জেলা, ত্রিপুরা (Amarpur, Gomati District, Tripura)",
-            phone: "7628852177",
-            dailySlotLimit: 20,
-            bookingStartTime: "10:30",
-            bookingEndTime: "16:30",
-            aadhaarDigitLength: 12,
-            mobileDigitLength: 10,
-            bookingIntroText: "একটি আধার নম্বর দিয়ে দিনে সর্বোচ্চ ১টি বুকিং করা যাবে। বুকিংয়ের সময় সর্বোচ্চ ৩টি আপডেট একসাথে সিলেক্ট করতে পারবেন এবং প্রতিটি আপডেটের আলাদা ও মোট চার্জ নিচে দেখতে পাবেন।",
-            bookingExtraInfo: "• অফিসে আসার সময় অবশ্যই মূল ডকুমেন্ট (Original Document) ও স্লিপের কপি সাথে রাখবেন।\n• শনি, রবি ও সরকারি ছুটির দিনে কোনো স্লট চালু থাকে না; শুধুমাত্র হোয়াটসঅ্যাপে মেসেজ করুন (7628852177), কল করবেন না।",
-            bookingFooterInfo: "• বুকিং সম্পন্ন হওয়ার পর টোকেন নম্বর সংরক্ষণ করুন। প্রয়োজনে মেনু থেকে 'বুকিং স্ট্যাটাস ও স্লিপ ডাউনলোড' অপশনে গিয়ে পুনরায় স্লিপ যাচাই বা ডাউনলোড করতে পারবেন।",
-            slotRuleNote: "• সকাল ১০:৩০ থেকে বিকাল ০৪:৩০-এর মধ্যে স্লট সংখ্যা অনুযায়ী স্বয়ংক্রিয়ভাবে সময় তৈরি হয় এবং যে সময়ের স্লট পার হয়ে গেছে তা স্বয়ংক্রিয়ভাবে বন্ধ হয়ে পরবর্তী সময়ে বুকিং করা যাবে।",
-            pin: "31121999",
-            securityQuestion: "তোমার প্রিয় মানুষটার নাম কি?",
-            securityAnswer: "Sangita",
-            mapLink: "https://share.google/HYZVlJ4fjMObGnTpb",
-            notices: [
-                "• একটি আধার নম্বর দিয়ে দিনে সর্বোচ্চ ১টি বুকিং করা যাবে এবং এক বুকিংয়ে সর্বোচ্চ ৩টি আপডেট সিলেক্ট করা যাবে।",
-                "• এনরোলমেন্ট বা সংশোধনের সময় বায়োমেট্রিক ও অন্যান্য কাজের জন্য অবশ্যই মূল ডকুমেন্ট সাথে নিয়ে আসবেন এবং সঠিক সময়ে উপস্থিত থাকবেন।",
-                "• শনি ও রবিবার এবং সরকারি ছুটির দিনে অফিস বন্ধ থাকে। শুধুমাত্র হোয়াটসঅ্যাপে মেসেজ করবেন (7628852177), কল করবেন না।"
-            ],
-            marqueeText: "📢 স্বাগতম AADHAAR ENROLLMENT CENTER CDPO OFFICE AMARPUR-এর অফিসিয়াল পোর্টালে • শুধুমাত্র হোয়াটসঅ্যাপে মেসেজের মাধ্যমে যোগাযোগ করবেন (7628852177), কল করবেন না • জরুরি বিজ্ঞপ্তি: একটি আধার নম্বর দিয়ে দিনে সর্বোচ্চ ১টি বুকিং করা যাবে এবং এক বুকিংয়ে সর্বোচ্চ ৩টি আপডেট সিলেক্ট করা যাবে।",
-            links: [
-                { title: "অফিস গুগল ম্যাপ লোকেশন", url: "https://share.google/HYZVlJ4fjMObGnTpb", icon: "fas fa-map-marker-alt" },
-                { title: "UIDAI অফিশিয়াল ওয়েবসাইট", url: "https://uidai.gov.in", icon: "fas fa-id-card" },
-                { title: "ডকুমেন্ট তালিকা ২০২৬ (PDF)", url: "https://uidai.gov.in/images/commdoc/List_of_Supporting_Document_for_Aadhaar_Enrolment_and_Update.pdf", icon: "fas fa-file-pdf" }
-            ],
-            customSections: [],
-            customHolidays: [],
-            customBookingFields: [],
-            hiddenStandardFields: ['idLast4'],
-            uidaiDocsData: JSON.parse(JSON.stringify(defaultUidaiDocsData))
-        };
-
-        const defaultFileVaultState = {
-            vaultPin: "8520",
-            vaultQuestion: "আমার প্রিয় বিশেষ কোড বা জায়গার নাম কী?",
-            vaultAnswer: "AmarpurVault",
-            lockedFiles: []
-        };
-
-        let portalConfig = JSON.parse(JSON.stringify(defaultPortalConfig));
-        let bookingRecords = [];
-        let fileVaultState = JSON.parse(JSON.stringify(defaultFileVaultState));
-        let isVaultUnlocked = false;
-        let requestedAdminTab = 'bookings';
-        let isAdminAuthenticated = false;
-        let currentNoticeIndex = 0;
-        let noticeSlideTimer = null;
-        let lastSlipText = "";
-        let lastGeneratedToken = "AMP-101";
-
-        function getEffectiveDailyLimit() {
-            const parsed = parseInt(portalConfig.dailySlotLimit, 10);
-            if (!Number.isFinite(parsed) || parsed < 1) return 20;
-            return Math.min(parsed, 200);
-        }
-
-        function getConfiguredAadhaarDigits() {
-            const parsed = parseInt(portalConfig.aadhaarDigitLength, 10);
-            if (!Number.isFinite(parsed) || parsed < 4 || parsed > 12) return 12;
-            return parsed;
-        }
-
-        function getConfiguredMobileDigits() {
-            const parsed = parseInt(portalConfig.mobileDigitLength, 10);
-            if (!Number.isFinite(parsed) || parsed < 6 || parsed > 15) return 10;
-            return parsed;
-        }
-
-        function isYouth5To18Key(key) { return key === 'youth5to18'; }
-        function isChild0To5Key(key) { return key === 'child'; }
-        function isChildEnrollmentKey(key) { return key === 'child' || key === 'youth5to18'; }
-
         function renderMultiServiceCheckboxes() {
             const grid = document.getElementById('multi-service-checkbox-grid');
             if (!grid) return;
+            const t = portalI18n[currentPortalLang] || portalI18n.bn;
             const docsData = portalConfig.uidaiDocsData || defaultUidaiDocsData;
             const keys = Object.keys(docsData);
 
-            // নিশ্চিত করা যে selectedServiceKeys একটি অ্যারে এবং অন্তত ১টি বা সর্বোচ্চ ৩টি আইটেম রাখে
             const slots = [
-                { idx: 0, label: 'আপডেট ১ (বাধ্যতামূলক) *', required: true },
-                { idx: 1, label: 'আপডেট ২ (ঐচ্ছিক)', required: false },
-                { idx: 2, label: 'আপডেট ৩ (ঐচ্ছিক)', required: false }
+                { idx: 0, label: t.serviceSlot1, required: true },
+                { idx: 1, label: t.serviceSlot2, required: false },
+                { idx: 2, label: t.serviceSlot3, required: false }
             ];
 
             grid.innerHTML = slots.map(slot => {
@@ -1931,7 +2078,7 @@
                 const optionsHtml = keys.map(k => {
                     const item = docsData[k];
                     const feeNum = parseFeeAmount(item.fee, k);
-                    const feeLabel = feeNum === 0 ? '₹০' : `₹${toBengaliNumber(feeNum)}`;
+                    const feeLabel = feeNum === 0 ? (currentPortalLang === 'en' ? '₹0' : '₹০') : (currentPortalLang === 'en' ? `₹${feeNum}` : `₹${toBengaliNumber(feeNum)}`);
                     const shortTitle = item.title.replace(/^\d+\.\s*/, '').split('—')[0].trim();
                     const selectedAttr = currentVal === k ? 'selected' : '';
                     return `<option value="${escapeHTML(k)}" ${selectedAttr}>${escapeHTML(shortTitle)} (${escapeHTML(feeLabel)})</option>`;
@@ -1941,7 +2088,7 @@
                     <div class="bg-white border-2 ${currentVal ? 'border-teal-700' : 'border-slate-300'} rounded-xl p-3 space-y-1.5">
                         <label for="service-slot-${slot.idx}" class="block text-xs font-bold text-slate-950">${slot.label}</label>
                         <select id="service-slot-${slot.idx}" onchange="handleServiceSlotChange(${slot.idx}, this.value)" class="w-full px-3 py-2.5 rounded-lg border border-slate-400 bg-white text-xs sm:text-sm font-bold text-slate-950 outline-none focus:ring-2 focus:ring-teal-800">
-                            <option value="">${slot.required ? '-- নির্বাচন করুন --' : '-- কোনোটি নয় --'}</option>
+                            <option value="">${slot.required ? t.selectRequired : t.selectNone}</option>
                             ${optionsHtml}
                         </select>
                     </div>
@@ -1951,87 +2098,13 @@
             updateMultiServiceFeeSummaryAndDocs();
         }
 
-        function handleServiceSlotChange(slotIdx, value) {
-            // ফাঁকা অ্যারে তৈরি করে বর্তমান সিলেক্টেড মানগুলো কপি করি
-            const s0 = document.getElementById('service-slot-0')?.value || '';
-            const s1 = document.getElementById('service-slot-1')?.value || '';
-            const s2 = document.getElementById('service-slot-2')?.value || '';
-            const rawList = [s0, s1, s2];
-
-            // যদি একই সেবা দুইবার সিলেক্ট করা হয় তবে সতর্কবার্তা দিয়ে রিসেট
-            if (value) {
-                const duplicateCount = rawList.filter(v => v === value).length;
-                if (duplicateCount > 1) {
-                    showToast("⚠️ এই আপডেটটি ইতিমধ্যেই অন্য ঘরে সিলেক্ট করা আছে!");
-                    const el = document.getElementById(`service-slot-${slotIdx}`);
-                    if (el) el.value = '';
-                    rawList[slotIdx] = '';
-                }
-            }
-
-            selectedServiceKeys = rawList.filter(Boolean);
-            updateMultiServiceFeeSummaryAndDocs();
-            syncAadhaarInputsWithService();
-        }
-
-        function toggleBookingServiceKey(key) {
-            // ব্যাকওয়ার্ড কম্প্যাটিবিলিটির জন্য রাখা হলো
-            const idx = selectedServiceKeys.indexOf(key);
-            if (idx > -1) {
-                selectedServiceKeys.splice(idx, 1);
-            } else {
-                if (selectedServiceKeys.length >= 3) {
-                    showToast("⚠️ সর্বোচ্চ ৩টি আপডেট একসাথে সিলেক্ট করা যাবে!");
-                    return;
-                }
-                selectedServiceKeys.push(key);
-            }
-            renderMultiServiceCheckboxes();
-            syncAadhaarInputsWithService();
-        }
-
-        function getSelectedServicesBreakdown() {
-            const docsData = portalConfig.uidaiDocsData || defaultUidaiDocsData;
-            const items = selectedServiceKeys.map(k => {
-                const info = docsData[k] || defaultUidaiDocsData[k];
-                const feeAmount = parseFeeAmount(info?.fee, k);
-                const shortTitle = (info?.title || k).replace(/^\d+\.\s*/, '').split('—')[0].trim();
-                return { key: k, title: shortTitle, fullTitle: info?.title || k, feeAmount, feeText: feeAmount === 0 ? '₹০ (বিনামূল্যে)' : `₹${toBengaliNumber(feeAmount)}` };
-            });
-            const totalAmount = items.reduce((sum, it) => sum + it.feeAmount, 0);
-            return { items, totalAmount, totalText: `₹${toBengaliNumber(totalAmount)} টাকা` };
-        }
-
         function updateMultiServiceFeeSummaryAndDocs() {
             const badge = document.getElementById('selected-services-count-badge');
-            const { items } = getSelectedServicesBreakdown();
-            if (badge) badge.textContent = `নির্বাচিত: ${toBengaliNumber(items.length)} / ৩টি`;
-        }
-
-        function showChildOrYouthPopup(key) {
-            const popup = document.getElementById('youth-enrollment-popup');
-            const badgeEl = document.getElementById('youth-popup-badge');
-            const titleEl = document.getElementById('youth-popup-title');
-            const msgEl = document.getElementById('youth-popup-message');
             const t = portalI18n[currentPortalLang] || portalI18n.bn;
-            const is0to5 = isChild0To5Key(key);
-            if (badgeEl) badgeEl.textContent = is0to5 ? t.child05PopupBadge : t.youth518PopupBadge;
-            if (titleEl) titleEl.textContent = is0to5 ? t.child05PopupTitle : t.youth518PopupTitle;
-            if (msgEl) msgEl.innerHTML = is0to5 ? t.child05PopupHtml : t.youth518PopupHtml;
-            if (popup) popup.classList.remove('hidden');
-        }
-
-        function closeYouthEnrollmentPopup() {
-            const popup = document.getElementById('youth-enrollment-popup');
-            if (popup) popup.classList.add('hidden');
-        }
-
-        function focusParentAadhaarFromPopup() {
-            closeYouthEnrollmentPopup();
-            const childInp = document.getElementById('book-child-parent-aadhaar');
-            if (childInp) {
-                childInp.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                setTimeout(() => childInp.focus(), 250);
+            const { items } = getSelectedServicesBreakdown();
+            if (badge) {
+                const countStr = currentPortalLang === 'en' ? `${items.length} / 3` : `${toBengaliNumber(items.length)} / ৩টি`;
+                badge.textContent = `${t.selectedBadgePrefix} ${countStr}`;
             }
         }
 
@@ -2114,31 +2187,39 @@
             const container = document.getElementById('standard-booking-fields-container');
             const addrContainer = document.getElementById('address-booking-field-container');
             if (!container) return;
+            const t = portalI18n[currentPortalLang] || portalI18n.bn;
             const savedVals = {};
             container.querySelectorAll('input').forEach(inp => { savedVals[inp.id] = inp.value; });
             if (addrContainer) {
                 addrContainer.querySelectorAll('input').forEach(inp => { savedVals[inp.id] = inp.value; });
             }
             const mobileDigits = getConfiguredMobileDigits();
-            const mobileDigitsBn = toBengaliNumber(mobileDigits);
-            const visibleDefs = standardFieldDefinitions.filter(f => isStandardFieldVisible(f.key));
+            const mobileDigitsStr = currentPortalLang === 'en' ? `${mobileDigits} Digits` : `${toBengaliNumber(mobileDigits)} ডিজিট`;
+
+            const localizedDefs = standardFieldDefinitions.map(f => {
+                if (f.key === 'name') return { ...f, label: t.fieldLabelName, placeholder: t.fieldPhName };
+                if (f.key === 'parentGuardianName') return { ...f, label: t.fieldLabelParent, placeholder: t.fieldPhParent };
+                if (f.key === 'phone') return { ...f, label: `${t.fieldLabelPhone} (${mobileDigitsStr})`, placeholder: currentPortalLang === 'en' ? `Enter ${mobileDigits}-digit mobile number` : `${toBengaliNumber(mobileDigits)} সংখ্যার মোবাইল নম্বর লিখুন` };
+                if (f.key === 'address') return { ...f, label: t.fieldLabelAddress, placeholder: t.fieldPhAddress };
+                return f;
+            });
+
+            const visibleDefs = localizedDefs.filter(f => isStandardFieldVisible(f.key));
             const topDefs = visibleDefs.filter(f => f.key !== 'address');
             const addrDef = visibleDefs.find(f => f.key === 'address');
 
             if (topDefs.length === 0) {
-                container.innerHTML = `<p class="text-xs sm:text-sm text-amber-950 bg-[#fffbeb] border border-amber-400 p-3.5 rounded-xl font-semibold">সব পুরনো ফর্ম ফিল্ড বর্তমানে লুকানো/ডিলিট করা আছে।</p>`;
+                container.innerHTML = `<p class="text-xs sm:text-sm text-amber-950 bg-[#fffbeb] border border-amber-400 p-3.5 rounded-xl font-semibold">All standard fields are hidden.</p>`;
             } else {
                 container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">` + topDefs.map(f => {
                     const isLast = topDefs.length % 2 === 1 && f === topDefs[topDefs.length - 1];
                     const isPhone = f.type === 'tel';
                     const attrs = isPhone ? `pattern="[0-9]{${mobileDigits}}" maxlength="${mobileDigits}" minlength="${mobileDigits}" inputmode="numeric" oninput="handleDigitLimitInput(this, ${mobileDigits})"` : '';
                     const inpType = isPhone ? 'tel' : 'text';
-                    const lblText = isPhone ? `${f.label} (${mobileDigitsBn} ডিজিট)` : f.label;
-                    const phText = isPhone ? `${mobileDigitsBn} সংখ্যার মোবাইল নম্বর লিখুন` : f.placeholder;
                     return `
                         <div class="${isLast ? 'sm:col-span-2' : ''}">
-                            <label for="${f.inputId}" class="block text-xs sm:text-sm font-bold text-slate-950 mb-1.5 leading-snug">${escapeHTML(lblText)} <span class="text-rose-700 font-extrabold">*</span></label>
-                            <input type="${inpType}" id="${f.inputId}" required ${attrs} placeholder="${escapeHTML(phText)}" class="w-full px-4 py-3 rounded-xl border border-slate-400 focus:ring-2 focus:ring-teal-800 outline-none text-sm">
+                            <label for="${f.inputId}" class="block text-xs sm:text-sm font-bold text-slate-950 mb-1.5 leading-snug">${escapeHTML(f.label)} <span class="text-rose-700 font-extrabold">*</span></label>
+                            <input type="${inpType}" id="${f.inputId}" required ${attrs} placeholder="${escapeHTML(f.placeholder)}" class="w-full px-4 py-3 rounded-xl border border-slate-400 focus:ring-2 focus:ring-teal-800 outline-none text-sm">
                         </div>
                     `;
                 }).join('') + `</div>`;
@@ -2875,7 +2956,6 @@
             document.getElementById('footer-office-name').textContent = portalConfig.officeName;
             document.getElementById('footer-phone').textContent = portalConfig.phone;
             document.getElementById('menu-wa-link').href = `https://wa.me/91${encodeURIComponent(portalConfig.phone)}`;
-            document.getElementById('menu-map-link').href = sanitizeURL(portalConfig.mapLink);
             document.getElementById('display-sec-question').textContent = portalConfig.securityQuestion;
 
             const extraBox = document.getElementById('booking-extra-info-box');
