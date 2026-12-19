@@ -341,28 +341,6 @@
                 <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="space-y-5">
                     <div id="standard-booking-fields-container" class="space-y-4"></div>
 
-                    <div id="dedicated-aadhaar-box" class="bg-slate-100 border border-teal-400 rounded-2xl p-4 sm:p-5 space-y-3">
-                        <div id="update-aadhaar-field-wrap">
-                            <label id="update-aadhaar-label" for="book-aadhaar-12" class="block text-xs sm:text-sm font-bold text-slate-950 mb-1.5">
-                                আধার নম্বর (১২ ডিজিট) <span id="update-aadhaar-req-star" class="text-rose-700 font-extrabold">*</span>
-                            </label>
-                            <input type="tel" id="book-aadhaar-12" required inputmode="numeric" maxlength="12" minlength="12" pattern="[0-9]{12}" oninput="handleConfiguredAadhaarInput(this)" placeholder="১২ সংখ্যার আধার নম্বর লিখুন" class="w-full px-4 py-3 rounded-xl border border-slate-400 bg-white focus:ring-2 focus:ring-teal-800 outline-none text-sm font-bold tracking-wider text-slate-950">
-                            <p id="update-aadhaar-helper" class="text-xs text-slate-900 font-semibold mt-1.5">
-                                • বায়োমেট্রিক আপডেট ও ডেমোগ্রাফিক আপডেট সিলেক্ট করলে এই আধার নম্বর বাধ্যতামূলক • একই আধার নম্বর দিয়ে দিনে সর্বোচ্চ ১টি বুকিং করা যাবে।
-                            </p>
-                        </div>
-
-                        <div id="child-parent-aadhaar-wrap" class="hidden bg-rose-50 border border-rose-300 rounded-2xl p-4 space-y-2">
-                            <label id="child-parent-aadhaar-label" for="book-child-parent-aadhaar" class="block text-xs sm:text-sm font-bold text-rose-950">
-                                শিশুর নতুন আধার কার্ড এনরোল করতে বাবা বা মায়ের আধার নম্বর (১২ ডিজিট) <span class="text-rose-700 font-extrabold">*</span>
-                            </label>
-                            <input type="tel" id="book-child-parent-aadhaar" inputmode="numeric" maxlength="12" minlength="12" pattern="[0-9]{12}" oninput="handleConfiguredAadhaarInput(this)" placeholder="বাবা বা মায়ের ১২ সংখ্যার আধার নম্বর লিখুন" class="w-full px-4 py-3 rounded-xl border border-rose-400 bg-white focus:ring-2 focus:ring-teal-800 outline-none text-sm font-bold tracking-wider text-slate-950">
-                            <p id="child-parent-aadhaar-helper" class="text-xs text-rose-950 font-semibold">
-                                • ০–৫ বছর বয়সে নতুন আধার কার্ড করতে গেলে মা-বাবার আধার কার্ড আপডেট থাকতে হবে (বায়োমেট্রিক ও ঠিকানা আপডেট থাকতে হবে) এবং বাবার নাম ও মার নাম বাচ্চার বার্থ সার্টিফিকেটের সাথে মিল থাকতে হবে।
-                            </p>
-                        </div>
-                    </div>
-
                     <div id="address-booking-field-container" class="space-y-4"></div>
                     <div id="dynamic-booking-fields-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
 
@@ -375,6 +353,28 @@
                             <p id="multi-service-hint-text" class="text-xs text-slate-700 font-semibold">• নিচের ৩টি ঘর থেকে আপনার প্রয়োজনমতো ১টি, ২টি অথবা ৩টি আপডেট (যেমন: নাম, মোবাইল নম্বর, জন্ম তারিখ) আলাদাভাবে বেছে নিন:</p>
                             <div id="multi-service-checkbox-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
                             <!-- চার্জের ব্রেকডাউন শুধুমাত্র বুকিং স্লিপে দেখানো হবে -->
+                        </div>
+
+                        <div id="dedicated-aadhaar-box" class="sm:col-span-2 bg-slate-100 border border-teal-400 rounded-2xl p-4 sm:p-5 space-y-3">
+                            <div id="update-aadhaar-field-wrap">
+                                <label id="update-aadhaar-label" for="book-aadhaar-12" class="block text-xs sm:text-sm font-bold text-slate-950 mb-1.5">
+                                    আধার নম্বর (১২ ডিজিট) <span id="update-aadhaar-req-star" class="text-rose-700 font-extrabold">*</span>
+                                </label>
+                                <input type="tel" id="book-aadhaar-12" required inputmode="numeric" maxlength="12" minlength="12" pattern="[0-9]{12}" oninput="handleConfiguredAadhaarInput(this)" placeholder="১২ সংখ্যার আধার নম্বর লিখুন" class="w-full px-4 py-3 rounded-xl border border-slate-400 bg-white focus:ring-2 focus:ring-teal-800 outline-none text-sm font-bold tracking-wider text-slate-950">
+                                <p id="update-aadhaar-helper" class="text-xs text-slate-900 font-semibold mt-1.5">
+                                    • বায়োমেট্রিক আপডেট ও ডেমোগ্রাফিক আপডেট সিলেক্ট করলে এই আধার নম্বর বাধ্যতামূলক • একই আধার নম্বর দিয়ে দিনে সর্বোচ্চ ১টি বুকিং করা যাবে।
+                                </p>
+                            </div>
+
+                            <div id="child-parent-aadhaar-wrap" class="hidden bg-rose-50 border border-rose-300 rounded-2xl p-4 space-y-2">
+                                <label id="child-parent-aadhaar-label" for="book-child-parent-aadhaar" class="block text-xs sm:text-sm font-bold text-rose-950">
+                                    শিশুর নতুন আধার কার্ড এনরোল করতে বাবা বা মায়ের আধার নম্বর (১২ ডিজিট) <span class="text-rose-700 font-extrabold">*</span>
+                                </label>
+                                <input type="tel" id="book-child-parent-aadhaar" inputmode="numeric" maxlength="12" minlength="12" pattern="[0-9]{12}" oninput="handleConfiguredAadhaarInput(this)" placeholder="বাবা বা মায়ের ১২ সংখ্যার আধার নম্বর লিখুন" class="w-full px-4 py-3 rounded-xl border border-rose-400 bg-white focus:ring-2 focus:ring-teal-800 outline-none text-sm font-bold tracking-wider text-slate-950">
+                                <p id="child-parent-aadhaar-helper" class="text-xs text-rose-950 font-semibold">
+                                    • ০–৫ বছর বয়সে নতুন আধার কার্ড করতে গেলে মা-বাবার আধার কার্ড আপডেট থাকতে হবে (বায়োমেট্রিক ও ঠিকানা আপডেট থাকতে হবে) এবং বাবার নাম ও মার নাম বাচ্চার বার্থ সার্টিফিকেটের সাথে মিল থাকতে হবে।
+                                </p>
+                            </div>
                         </div>
 
                         <div class="sm:col-span-2">
@@ -1601,12 +1601,17 @@
         }
 
         function handleServiceSlotChange(slotIdx, val) {
-            selectedServiceKeys[slotIdx] = val || '';
-            // ডুপ্লিকেট বা খালি স্লট পরিষ্কার রাখা
-            if (val) {
-                for (let i = 0; i < 3; i++) {
-                    if (i !== slotIdx && selectedServiceKeys[i] === val) {
-                        selectedServiceKeys[i] = '';
+            if (isChildEnrollmentKey(val)) {
+                // ০-৫ বছর বা ৫-১৮ বছর নতুন এনরোলমেন্ট সিলেক্ট করলে শুধুমাত্র ১টি অপশন থাকবে, বাকিগুলো খালি ও ডিজেবল হবে
+                selectedServiceKeys = [val, '', ''];
+            } else {
+                selectedServiceKeys[slotIdx] = val || '';
+                // ডুপ্লিকেট বা খালি স্লট পরিষ্কার রাখা
+                if (val) {
+                    for (let i = 0; i < 3; i++) {
+                        if (i !== slotIdx && selectedServiceKeys[i] === val) {
+                            selectedServiceKeys[i] = '';
+                        }
                     }
                 }
             }
@@ -2067,6 +2072,14 @@
             const docsData = portalConfig.uidaiDocsData || defaultUidaiDocsData;
             const keys = Object.keys(docsData);
 
+            const hasChildSelected = isChildEnrollmentKey(selectedServiceKeys[0]) || selectedServiceKeys.some(k => isChildEnrollmentKey(k));
+            if (hasChildSelected && !isChildEnrollmentKey(selectedServiceKeys[0])) {
+                const childKey = selectedServiceKeys.find(k => isChildEnrollmentKey(k));
+                selectedServiceKeys = [childKey, '', ''];
+            } else if (hasChildSelected) {
+                selectedServiceKeys = [selectedServiceKeys[0], '', ''];
+            }
+
             const slots = [
                 { idx: 0, label: t.serviceSlot1, required: true },
                 { idx: 1, label: t.serviceSlot2, required: false },
@@ -2075,6 +2088,7 @@
 
             grid.innerHTML = slots.map(slot => {
                 const currentVal = selectedServiceKeys[slot.idx] || '';
+                const isDisabled = hasChildSelected && slot.idx > 0;
                 const optionsHtml = keys.map(k => {
                     const item = docsData[k];
                     const feeNum = parseFeeAmount(item.fee, k);
@@ -2085,9 +2099,9 @@
                 }).join('');
 
                 return `
-                    <div class="bg-white border-2 ${currentVal ? 'border-teal-700' : 'border-slate-300'} rounded-xl p-3 space-y-1.5">
-                        <label for="service-slot-${slot.idx}" class="block text-xs font-bold text-slate-950">${slot.label}</label>
-                        <select id="service-slot-${slot.idx}" onchange="handleServiceSlotChange(${slot.idx}, this.value)" class="w-full px-3 py-2.5 rounded-lg border border-slate-400 bg-white text-xs sm:text-sm font-bold text-slate-950 outline-none focus:ring-2 focus:ring-teal-800">
+                    <div class="bg-white border-2 ${isDisabled ? 'border-slate-200 opacity-60' : (currentVal ? 'border-teal-700' : 'border-slate-300')} rounded-xl p-3 space-y-1.5">
+                        <label for="service-slot-${slot.idx}" class="block text-xs font-bold ${isDisabled ? 'text-slate-400' : 'text-slate-950'}">${slot.label}${isDisabled ? ' (লক)' : ''}</label>
+                        <select id="service-slot-${slot.idx}" ${isDisabled ? 'disabled' : ''} onchange="handleServiceSlotChange(${slot.idx}, this.value)" class="w-full px-3 py-2.5 rounded-lg border border-slate-400 ${isDisabled ? 'bg-slate-100 cursor-not-allowed' : 'bg-white'} text-xs sm:text-sm font-bold text-slate-950 outline-none focus:ring-2 focus:ring-teal-800">
                             <option value="">${slot.required ? t.selectRequired : t.selectNone}</option>
                             ${optionsHtml}
                         </select>
