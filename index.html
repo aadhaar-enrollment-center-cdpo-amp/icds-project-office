@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -338,26 +338,6 @@
 
                 <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="space-y-5">
                     <div id="standard-booking-fields-container" class="space-y-4"></div>
-                    <div id="dynamic-booking-fields-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="sm:col-span-2 bg-slate-50 border-2 border-slate-300 rounded-2xl p-4 space-y-3">
-                            <div class="flex items-center justify-between flex-wrap gap-2">
-                                <label id="label-select-service" class="block text-xs sm:text-sm font-bold text-slate-950">সেবার ধরন নির্বাচন করুন (সর্বোচ্চ ৩টি সিলেক্ট করতে পারবেন) *</label>
-                                <span id="selected-services-count-badge" class="text-xs font-extrabold bg-teal-900 text-white px-3 py-1 rounded-full">নির্বাচিত: ১ / ৩টি</span>
-                            </div>
-                            <p class="text-xs text-slate-700 font-semibold">• নিচের ৩টি ঘর থেকে আপনার প্রয়োজনমতো ১টি, ২টি অথবা ৩টি আপডেট (যেমন: নাম, মোবাইল নম্বর, জন্ম তারিখ) আলাদাভাবে বেছে নিন:</p>
-                            <div id="multi-service-checkbox-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
-                            <!-- মোট চার্জের রিয়েল-টাইম ব্রেকডাউন -->
-                            <div id="multi-service-fee-summary" class="bg-emerald-50 border border-emerald-400 rounded-xl p-3.5 text-xs sm:text-sm text-slate-950 space-y-1.5"></div>
-                        </div>
-
-                        <div class="sm:col-span-2">
-                            <label id="label-select-date" class="block text-xs sm:text-sm font-bold text-slate-950 mb-1.5">তারিখ নির্বাচন করুন (আগামী ১৬ দিন) *</label>
-                            <input type="date" id="book-date" required onchange="validateBookingDate()" class="w-full px-4 py-3 rounded-xl border border-slate-400 focus:ring-2 focus:ring-teal-800 outline-none text-sm text-slate-950">
-                            <p id="date-warning" class="hidden text-xs sm:text-sm text-rose-900 font-bold mt-1.5 bg-rose-50 px-3 py-1.5 rounded-lg border border-rose-300"></p>
-                        </div>
-                    </div>
 
                     <div id="dedicated-aadhaar-box" class="bg-slate-100 border border-teal-400 rounded-2xl p-4 sm:p-5 space-y-3">
                         <div id="update-aadhaar-field-wrap">
@@ -381,7 +361,26 @@
                         </div>
                     </div>
 
-                    <div id="booking-doc-hint" class="bg-[#f1f8f6] border border-teal-400 rounded-2xl p-4 sm:p-5 text-xs sm:text-sm text-slate-950 space-y-2.5"></div>
+                    <div id="address-booking-field-container" class="space-y-4"></div>
+                    <div id="dynamic-booking-fields-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="sm:col-span-2 bg-slate-50 border-2 border-slate-300 rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center justify-between flex-wrap gap-2">
+                                <label id="label-select-service" class="block text-xs sm:text-sm font-bold text-slate-950">সেবার ধরন নির্বাচন করুন (সর্বোচ্চ ৩টি সিলেক্ট করতে পারবেন) *</label>
+                                <span id="selected-services-count-badge" class="text-xs font-extrabold bg-teal-900 text-white px-3 py-1 rounded-full">নির্বাচিত: ১ / ৩টি</span>
+                            </div>
+                            <p class="text-xs text-slate-700 font-semibold">• নিচের ৩টি ঘর থেকে আপনার প্রয়োজনমতো ১টি, ২টি অথবা ৩টি আপডেট (যেমন: নাম, মোবাইল নম্বর, জন্ম তারিখ) আলাদাভাবে বেছে নিন:</p>
+                            <div id="multi-service-checkbox-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+                            <!-- চার্জের ব্রেকডাউন শুধুমাত্র বুকিং স্লিপে দেখানো হবে -->
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label id="label-select-date" class="block text-xs sm:text-sm font-bold text-slate-950 mb-1.5">তারিখ নির্বাচন করুন (আগামী ১৬ দিন) *</label>
+                            <input type="date" id="book-date" required onchange="validateBookingDate()" class="w-full px-4 py-3 rounded-xl border border-slate-400 focus:ring-2 focus:ring-teal-800 outline-none text-sm text-slate-950">
+                            <p id="date-warning" class="hidden text-xs sm:text-sm text-rose-900 font-bold mt-1.5 bg-rose-50 px-3 py-1.5 rounded-lg border border-rose-300"></p>
+                        </div>
+                    </div>
 
                     <div>
                         <div class="flex items-center justify-between mb-1.5 gap-2 flex-wrap">
@@ -1989,52 +1988,8 @@
 
         function updateMultiServiceFeeSummaryAndDocs() {
             const badge = document.getElementById('selected-services-count-badge');
-            const sumBox = document.getElementById('multi-service-fee-summary');
-            const hintBox = document.getElementById('booking-doc-hint');
-            const { items, totalAmount, totalText } = getSelectedServicesBreakdown();
-
+            const { items } = getSelectedServicesBreakdown();
             if (badge) badge.textContent = `নির্বাচিত: ${toBengaliNumber(items.length)} / ৩টি`;
-
-            if (sumBox) {
-                if (items.length === 0) {
-                    sumBox.innerHTML = `<p class="text-rose-900 font-bold">⚠️ অনুগ্রহ করে অন্তত ১টি সেবা সিলেক্ট করুন (সর্বোচ্চ ৩টি)।</p>`;
-                } else {
-                    sumBox.innerHTML = `
-                        <div class="font-bold text-emerald-950 border-b border-emerald-300 pb-1.5 flex items-center gap-1.5">
-                            <i class="fas fa-receipt"></i> নির্বাচিত আপডেটসমূহ ও পৃথক চার্জের হিসাব:
-                        </div>
-                        <ul class="space-y-1">
-                            ${items.map(it => `<li class="flex justify-between items-center font-semibold"><span>• ${escapeHTML(it.title)}</span><strong class="text-teal-950">${escapeHTML(it.feeText)}</strong></li>`).join('')}
-                        </ul>
-                        <div class="border-t border-emerald-400 pt-1.5 flex justify-between items-center text-sm sm:text-base font-extrabold text-emerald-950">
-                            <span>সর্বমোট চার্জ (Total):</span>
-                            <span>${escapeHTML(totalText)}</span>
-                        </div>
-                    `;
-                }
-            }
-
-            if (hintBox) {
-                const docsData = portalConfig.uidaiDocsData || defaultUidaiDocsData;
-                if (items.length === 0) {
-                    hintBox.innerHTML = `<p class="text-slate-700 font-semibold">প্রয়োজনীয় ডকুমেন্ট দেখতে ওপরে অন্তত একটি আপডেট সিলেক্ট করুন।</p>`;
-                } else {
-                    hintBox.innerHTML = items.map(it => {
-                        const info = docsData[it.key] || defaultUidaiDocsData[it.key];
-                        return `
-                            <div class="bg-white p-3 rounded-xl border border-slate-300 space-y-1">
-                                <div class="flex justify-between items-center gap-2 flex-wrap">
-                                    <p class="font-bold text-teal-950 text-xs sm:text-sm">${escapeHTML(it.title)}</p>
-                                    <span class="text-xs font-extrabold text-emerald-950 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full">${escapeHTML(it.feeText)}</span>
-                                </div>
-                                <ul class="list-disc list-inside text-slate-900 text-xs font-semibold space-y-0.5 pl-1">
-                                    ${(info?.docs || []).map(d => `<li>${escapeHTML(d)}</li>`).join('')}
-                                </ul>
-                            </div>
-                        `;
-                    }).join('');
-                }
-            }
         }
 
         function showChildOrYouthPopup(key) {
@@ -2141,32 +2096,51 @@
 
         function renderStandardBookingFields() {
             const container = document.getElementById('standard-booking-fields-container');
+            const addrContainer = document.getElementById('address-booking-field-container');
             if (!container) return;
             const savedVals = {};
             container.querySelectorAll('input').forEach(inp => { savedVals[inp.id] = inp.value; });
+            if (addrContainer) {
+                addrContainer.querySelectorAll('input').forEach(inp => { savedVals[inp.id] = inp.value; });
+            }
             const mobileDigits = getConfiguredMobileDigits();
             const mobileDigitsBn = toBengaliNumber(mobileDigits);
             const visibleDefs = standardFieldDefinitions.filter(f => isStandardFieldVisible(f.key));
-            if (visibleDefs.length === 0) {
+            const topDefs = visibleDefs.filter(f => f.key !== 'address');
+            const addrDef = visibleDefs.find(f => f.key === 'address');
+
+            if (topDefs.length === 0) {
                 container.innerHTML = `<p class="text-xs sm:text-sm text-amber-950 bg-[#fffbeb] border border-amber-400 p-3.5 rounded-xl font-semibold">সব পুরনো ফর্ম ফিল্ড বর্তমানে লুকানো/ডিলিট করা আছে।</p>`;
-                return;
+            } else {
+                container.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">` + topDefs.map(f => {
+                    const isLast = topDefs.length % 2 === 1 && f === topDefs[topDefs.length - 1];
+                    const isPhone = f.type === 'tel';
+                    const attrs = isPhone ? `pattern="[0-9]{${mobileDigits}}" maxlength="${mobileDigits}" minlength="${mobileDigits}" inputmode="numeric" oninput="handleDigitLimitInput(this, ${mobileDigits})"` : '';
+                    const inpType = isPhone ? 'tel' : 'text';
+                    const lblText = isPhone ? `${f.label} (${mobileDigitsBn} ডিজিট)` : f.label;
+                    const phText = isPhone ? `${mobileDigitsBn} সংখ্যার মোবাইল নম্বর লিখুন` : f.placeholder;
+                    return `
+                        <div class="${isLast ? 'sm:col-span-2' : ''}">
+                            <label for="${f.inputId}" class="block text-xs sm:text-sm font-bold text-slate-950 mb-1.5 leading-snug">${escapeHTML(lblText)} <span class="text-rose-700 font-extrabold">*</span></label>
+                            <input type="${inpType}" id="${f.inputId}" required ${attrs} placeholder="${escapeHTML(phText)}" class="w-full px-4 py-3 rounded-xl border border-slate-400 focus:ring-2 focus:ring-teal-800 outline-none text-sm">
+                        </div>
+                    `;
+                }).join('') + `</div>`;
             }
-            const paired = visibleDefs.filter(f => !f.fullWidth);
-            let html = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">` + paired.map(f => {
-                const isLast = paired.length % 2 === 1 && f === paired[paired.length - 1];
-                const isPhone = f.type === 'tel';
-                const attrs = isPhone ? `pattern="[0-9]{${mobileDigits}}" maxlength="${mobileDigits}" minlength="${mobileDigits}" inputmode="numeric" oninput="handleDigitLimitInput(this, ${mobileDigits})"` : '';
-                const inpType = isPhone ? 'tel' : 'text';
-                const lblText = isPhone ? `${f.label} (${mobileDigitsBn} ডিজিট)` : f.label;
-                const phText = isPhone ? `${mobileDigitsBn} সংখ্যার মোবাইল নম্বর লিখুন` : f.placeholder;
-                return `
-                    <div class="${isLast ? 'sm:col-span-2' : ''}">
-                        <label for="${f.inputId}" class="block text-xs sm:text-sm font-bold text-slate-950 mb-1.5 leading-snug">${escapeHTML(lblText)} <span class="text-rose-700 font-extrabold">*</span></label>
-                        <input type="${inpType}" id="${f.inputId}" required ${attrs} placeholder="${escapeHTML(phText)}" class="w-full px-4 py-3 rounded-xl border border-slate-400 focus:ring-2 focus:ring-teal-800 outline-none text-sm">
-                    </div>
-                `;
-            }).join('') + `</div>`;
-            container.innerHTML = html;
+
+            if (addrContainer) {
+                if (addrDef) {
+                    addrContainer.innerHTML = `
+                        <div>
+                            <label for="${addrDef.inputId}" class="block text-xs sm:text-sm font-bold text-slate-950 mb-1.5 leading-snug">${escapeHTML(addrDef.label)} <span class="text-rose-700 font-extrabold">*</span></label>
+                            <input type="text" id="${addrDef.inputId}" required placeholder="${escapeHTML(addrDef.placeholder)}" class="w-full px-4 py-3 rounded-xl border border-slate-400 focus:ring-2 focus:ring-teal-800 outline-none text-sm">
+                        </div>
+                    `;
+                } else {
+                    addrContainer.innerHTML = '';
+                }
+            }
+
             Object.entries(savedVals).forEach(([id, val]) => {
                 const el = document.getElementById(id);
                 if (el && val) el.value = val;
