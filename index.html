@@ -344,7 +344,7 @@
                         <i class="fas fa-pen-to-square text-amber-800 text-lg mt-0.5 shrink-0"></i>
                         <div>
                             <p class="text-sm font-extrabold text-amber-950">অ্যাপয়েন্টমেন্ট এডিট মোড চালু আছে (<span id="edit-mode-token-display">#AMP-000</span>)</p>
-                            <p class="text-xs text-slate-900 font-semibold">তারিখ (<strong id="edit-mode-date-display"></strong>) পরিবর্তন করা যাবে না। বাকি সব তথ্য ও খালি থাকা সময় স্লট পরিবর্তন করে সাবমিট করুন। আপনার আগের সময় স্লটটি স্বয়ংক্রিয়ভাবে খালি হয়ে যাবে।</p>
+                            <p class="text-xs text-slate-900 font-semibold">আগের তারিখ (<strong id="edit-mode-date-display"></strong>) সহ সব তথ্য ও খালি থাকা সময় স্লট পরিবর্তন করে সাবমিট করুন। তারিখ বা সময় পরিবর্তন করলে আগের ডেটের স্লটটি স্বয়ংক্রিয়ভাবে খালি হয়ে যাবে।</p>
                         </div>
                     </div>
                     <button type="button" onclick="cancelEditMode()" class="bg-white hover:bg-rose-50 text-rose-900 border border-rose-300 text-xs font-bold px-3.5 py-2 rounded-xl cursor-pointer shrink-0">
@@ -3432,7 +3432,7 @@
             }
 
             const existingEditingRec = editingBookingToken ? bookingRecords.find(b => b.token === editingBookingToken) : null;
-            const finalDateStr = existingEditingRec ? existingEditingRec.date : dateStr;
+            const finalDateStr = dateStr;
 
             const dayBookingsOther = bookingRecords.filter(b => b.date === finalDateStr && b.token !== editingBookingToken);
             const limit = getEffectiveDailyLimit();
@@ -3653,7 +3653,7 @@
             const dateInp = document.getElementById('book-date');
             if (dateInp) {
                 dateInp.value = rec.date;
-                dateInp.disabled = true;
+                dateInp.disabled = false;
             }
 
             updateSlotAvailability();
@@ -3666,7 +3666,7 @@
             const subBtnTxt = document.getElementById('submit-booking-btn-text');
             if (subBtnTxt) subBtnTxt.textContent = "পরিবর্তন সেভ ও নতুন PDF স্লিপ ডাউনলোড করুন";
 
-            showToast(`✏️ #${rec.token} এডিট মোড চালু হয়েছে (তারিখ লক করা আছে)।`);
+            showToast(`✏️ #${rec.token} এডিট মোড চালু হয়েছে। তারিখ ও সময়সহ সব তথ্য পরিবর্তন করতে পারবেন।`);
         }
 
         function cancelEditMode(silent = false) {
