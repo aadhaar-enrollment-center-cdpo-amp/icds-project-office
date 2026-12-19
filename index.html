@@ -451,6 +451,9 @@
                         <i class="fas fa-file-shield text-teal-900"></i> নির্বাচিত আপডেটের জন্য প্রয়োজনীয় ডকুমেন্টের তালিকা:
                     </p>
                     <div id="slip-required-docs-list" class="space-y-2.5"></div>
+                    <div class="bg-[#fffbeb] border border-amber-400 rounded-xl p-3 text-xs sm:text-sm text-slate-950 font-semibold leading-relaxed">
+                        <i class="fas fa-circle-info text-amber-800 mr-1"></i> সাথে আধার আপডেট ফর্ম পুরোটা ক্যাপিটাল লেটারে লিখে আনবেন। হাতে রাখবেন, জমা দিতে হবে না। নির্দিষ্ট সময়ে নাম ডাকা হবে এবং ফর্ম ও যা আপডেট করবেন তার রিলেটেড ডকুমেন্ট ও অ্যাপয়েন্টমেন্ট বুকিং স্লিপটা সাথে নিয়ে যাবেন।
+                    </div>
                 </div>
 
                 <div class="bg-[#fffbeb] border border-amber-400 p-4 rounded-2xl text-xs sm:text-sm text-slate-950 space-y-1 font-medium">
@@ -3738,11 +3741,14 @@
                         const docs = Array.isArray(info?.docs) ? info.docs : [];
                         const displayTitle = it.title || (info?.title || '').replace(/^\d+\.\s*/, '').split('—')[0].trim();
                         return `
-                            <div class="bg-white border border-teal-300 rounded-xl p-3 space-y-1">
+                            <div class="bg-white border border-teal-300 rounded-xl p-3 space-y-1.5">
                                 <p class="font-bold text-teal-950 text-xs sm:text-sm">• ${escapeHTML(displayTitle)} এর জন্য প্রয়োজনীয় ডকুমেন্ট:</p>
                                 <ul class="list-disc pl-5 text-xs text-slate-900 font-semibold space-y-0.5">
                                     ${docs.map(d => `<li>${escapeHTML(d)}</li>`).join('')}
                                 </ul>
+                                <p class="text-[11px] sm:text-xs text-amber-950 bg-[#fffbeb] border border-amber-300 rounded-lg p-2 font-semibold leading-relaxed mt-1.5">
+                                    <i class="fas fa-circle-info text-amber-800 mr-1"></i> সাথে আধার আপডেট ফর্ম পুরোটা ক্যাপিটাল লেটারে লিখে আনবেন। হাতে রাখবেন, জমা দিতে হবে না। নির্দিষ্ট সময়ে নাম ডাকা হবে এবং ফর্ম, এই আপডেটের রিলেটেড ডকুমেন্ট ও অ্যাপয়েন্টমেন্ট বুকিং স্লিপটা সাথে নিয়ে যাবেন।
+                                </p>
                             </div>
                         `;
                     }).join('');
