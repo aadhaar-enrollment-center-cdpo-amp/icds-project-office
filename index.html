@@ -2095,11 +2095,18 @@
             grid.innerHTML = slots.map(slot => {
                 const currentVal = selectedServiceKeys[slot.idx] || '';
                 const isDisabled = hasChildSelected && slot.idx > 0;
-                const optionsHtml = keys.map((k, optIdx) => {
+                // অন্য ড্রপডাউনে ইতিমধ্যেই নির্বাচিত অপশনগুলো বাদ দেওয়া
+                const selectedInOtherSlots = selectedServiceKeys.filter((val, i) => i !== slot.idx && val);
+                const availableKeys = keys.filter(k => k === currentVal || !selectedInOtherSlots.includes(k));
+                const optionsHtml = availableKeys.map((k, optIdx) => {
                     const item = docsData[k];
                     const feeNum = parseFeeAmount(item.fee, k);
                     const feeLabel = feeNum === 0 ? (currentPortalLang === 'en' ? '₹0' : '₹০') : (currentPortalLang === 'en' ? `₹${feeNum}` : `₹${toBengaliNumber(feeNum)}`);
-                    const cleanTitle = (item.title || '').replace(/^[\d০-৯]+\.\s*/, '').split('—')[0].trim();
+                    // নামের শুরুতে থাকা পুরনো বাংলা/ইংরেজি নম্বর সম্পূর্ণ বাদ দিয়ে ক্রমানুসারে নম্বর বসানো
+                    const cleanTitle = (item.title || '')
+                        .replace(/^\s*[\d০-৯]+[\.\)\-\s]+/, '')
+                        .split('—')[0]
+                        .trim();
                     const serialNum = currentPortalLang === 'en' ? `${optIdx + 1}` : toBengaliNumber(optIdx + 1);
                     const selectedAttr = currentVal === k ? 'selected' : '';
                     return `<option value="${escapeHTML(k)}" ${selectedAttr}>${serialNum}. ${escapeHTML(cleanTitle)} (${escapeHTML(feeLabel)})</option>`;
