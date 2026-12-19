@@ -140,7 +140,7 @@
         </div>
     </header>
 
-    <!-- ওয়েবসাইটের ডানদিকে ফ্লোটিং অফিস ফাইল লকার বাটন -->
+    <!-- ওয়েবসাইটের ডানদিকে ফ্লোটিং অফিস ফাইল লকার বাটন (শুধুমাত্র হোম পেজে দেখাবে) -->
     <button type="button" id="floating-file-vault-btn" onclick="openFileVaultModal()" class="fixed right-3 bottom-4 sm:bottom-auto sm:right-5 sm:top-1/2 sm:-translate-y-1/2 z-40 bg-amber-900 hover:bg-amber-950 text-white border-2 border-amber-300 shadow-2xl rounded-2xl px-3 py-2.5 sm:px-3.5 sm:py-4 flex flex-row sm:flex-col items-center gap-2 sm:gap-1.5 cursor-pointer transition hover:scale-105 no-print" title="অফিস ফাইল লকার">
         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-amber-100 text-amber-950 flex items-center justify-center text-sm sm:text-base font-bold">
             <i class="fas fa-vault"></i>
@@ -3138,10 +3138,12 @@
         function switchView(viewName) {
             const frontView = document.getElementById('view-front');
             const bookingView = document.getElementById('view-booking');
+            const floatingVaultBtn = document.getElementById('floating-file-vault-btn');
             if (!frontView || !bookingView) return;
             if (viewName === 'booking') {
                 frontView.classList.add('hidden');
                 bookingView.classList.remove('hidden');
+                if (floatingVaultBtn) floatingVaultBtn.classList.add('hidden');
                 renderStandardBookingFields();
                 renderDynamicBookingFields();
                 renderMultiServiceCheckboxes();
@@ -3153,6 +3155,7 @@
             } else {
                 bookingView.classList.add('hidden');
                 frontView.classList.remove('hidden');
+                if (floatingVaultBtn) floatingVaultBtn.classList.remove('hidden');
                 closeYouthEnrollmentPopup();
             }
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3325,7 +3328,6 @@
                             <span class="text-xs bg-emerald-100 text-emerald-950 px-2.5 py-0.5 rounded-full border border-emerald-300">${escapeHTML(info.fee)}</span>
                         </div>
                         <ul class="space-y-1 text-xs sm:text-sm text-slate-900 font-medium">${items}</ul>
-                        ${info.note ? `<p class="text-xs text-amber-950 bg-amber-50 border border-amber-200 rounded-lg p-2 font-semibold">${escapeHTML(info.note)}</p>` : ''}
                     </div>
                 `;
             }).join('');
