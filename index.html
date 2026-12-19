@@ -3092,9 +3092,22 @@
         async function downloadBookingSlipPDF() {
             const slipCard = document.getElementById('booking-slip-card');
             if (!slipCard || typeof html2canvas === 'undefined' || !window.jspdf) { window.print(); return; }
-            const canvas = await html2canvas(slipCard, { scale: 2, backgroundColor: '#ffffff', ignoreElements: el => el.hasAttribute('data-html2canvas-ignore') });
+            
+            // PDF তৈরির আগে নিশ্চিত করা যে ডকুমেন্টের তালিকাটি দৃশ্যমান আছে
+            const docsBox = document.getElementById('slip-required-docs-box');
+            if (docsBox) docsBox.classList.remove('hidden');
+
+            const canvas = await html2canvas(slipCard, {
+                scale: 2,
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: '#ffffff',
+                ignoreElements: el => el.hasAttribute('data-html2canvas-ignore')
+            });
             const pdf = new window.jspdf.jsPDF('p', 'mm', 'a4');
-            pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 10, pdf.internal.pageSize.getWidth() - 20, (canvas.height * (pdf.internal.pageSize.getWidth() - 20)) / canvas.width);
+            const pdfWidth = pdf.internal.pageSize.getWidth() - 20;
+            const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+            pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 10, 10, pdfWidth, pdfHeight);
             pdf.save(`CDPO_Amarpur_Slip_${lastGeneratedToken}.pdf`);
         }
 
@@ -3557,25 +3570,40 @@
             document.getElementById('slip-fee').textContent = record.fee || '—';
 
             // শুধুমাত্র স্লিপে নির্বাচিত প্রতিটি আপডেটের জন্য প্রয়োজনীয় ডকুমেন্টের তালিকা দেখানো
+            const docsBox = document.getElementById('slip-required-docs-box');
             const docsListBox = document.getElementById('slip-required-docs-list');
             const docsData = portalConfig.uidaiDocsData || defaultUidaiDocsData;
+            if (docsBox) docsBox.classList.remove('hidden');
             if (docsListBox) {
-                const serviceItems = Array.isArray(record.services) && record.services.length > 0 ? record.services : [];
+                let serviceItems = Array.isArray(record.services) && record.services.length > 0 ? record.services : [];
+                
+                // যদি পুরনো বুকিং বা কোনো কারণে services অ্যারে না থাকে, তবে service টেক্সট থেকে বের করার ফলব্যাক
+                if (serviceItems.length === 0 && record.service) {
+                    const sText = String(record.service).toLowerCase();
+                    Object.keys(docsData).forEach(k => {
+                        const titleShort = (docsData[k].title || '').replace(/^\d+\.\s*/, '').split('—')[0].trim().toLowerCase();
+                        if (titleShort && sText.includes(titleShort)) {
+                            serviceItems.push({ key: k, title: titleShort });
+                        }
+                    });
+                }
+
                 if (serviceItems.length > 0) {
                     docsListBox.innerHTML = serviceItems.map(it => {
                         const info = docsData[it.key] || defaultUidaiDocsData[it.key];
                         const docs = Array.isArray(info?.docs) ? info.docs : [];
+                        const displayTitle = it.title || (info?.title || '').replace(/^\d+\.\s*/, '').split('—')[0].trim();
                         return `
-                            <div class="bg-white border border-teal-200 rounded-xl p-3 space-y-1">
-                                <p class="font-bold text-teal-950 text-xs sm:text-sm">• ${escapeHTML(it.title)} এর জন্য প্রয়োজনীয় ডকুমেন্ট:</p>
-                                <ul class="list-disc pl-5 text-xs text-slate-800 font-semibold space-y-0.5">
+                            <div class="bg-white border border-teal-300 rounded-xl p-3 space-y-1">
+                                <p class="font-bold text-teal-950 text-xs sm:text-sm">• ${escapeHTML(displayTitle)} এর জন্য প্রয়োজনীয় ডকুমেন্ট:</p>
+                                <ul class="list-disc pl-5 text-xs text-slate-900 font-semibold space-y-0.5">
                                     ${docs.map(d => `<li>${escapeHTML(d)}</li>`).join('')}
                                 </ul>
                             </div>
                         `;
                     }).join('');
                 } else {
-                    docsListBox.innerHTML = `<p class="text-xs text-slate-700 font-semibold">• মূল আধার কার্ড ও সংশ্লিষ্ট বৈধ সরকারি ডকুমেন্ট সাথে আনবেন।</p>`;
+                    docsListBox.innerHTML = `<p class="text-xs text-slate-800 font-semibold">• মূল আধার কার্ড ও সংশ্লিষ্ট বৈধ সরকারি ডকুমেন্ট সাথে আনবেন।</p>`;
                 }
             }
 
