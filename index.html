@@ -3061,6 +3061,8 @@
         function switchView(view) {
             document.getElementById('view-front').classList.toggle('hidden', view !== 'front');
             document.getElementById('view-booking').classList.toggle('hidden', view !== 'booking');
+            const floatingVaultBtn = document.getElementById('floating-file-vault-btn');
+            if (floatingVaultBtn) floatingVaultBtn.classList.toggle('hidden', view !== 'front');
             if (view === 'booking') { renderMultiServiceCheckboxes(); syncAadhaarInputsWithService(); updateSlotAvailability(); } else { closeYouthEnrollmentPopup(); }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
