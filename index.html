@@ -3958,6 +3958,28 @@
                 );
             }
 
+            // সকাল থেকে বিকাল পর্যন্ত বুকিং স্লটের সময় অনুসারে সাজানো
+            const slotStartToMinutes = (slotText) => {
+                const firstPart = String(slotText || '').split('-')[0].trim();
+                const m = firstPart.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+                if (!m) return Number.MAX_SAFE_INTEGER;
+                let hh = parseInt(m[1], 10);
+                const mm = parseInt(m[2], 10);
+                const period = (m[3] || '').toUpperCase();
+                if (period === 'PM' && hh < 12) hh += 12;
+                if (period === 'AM' && hh === 12) hh = 0;
+                return hh * 60 + mm;
+            };
+
+            filtered.sort((a, b) => {
+                const dateCmp = String(a.date || '').localeCompare(String(b.date || ''));
+                if (dateCmp !== 0) return dateCmp;
+                const minsA = slotStartToMinutes(a.slot);
+                const minsB = slotStartToMinutes(b.slot);
+                if (minsA !== minsB) return minsA - minsB;
+                return (a.createdAt || 0) - (b.createdAt || 0);
+            });
+
             if (badgeEl) badgeEl.textContent = toBengaliNumber(filtered.length);
 
             if (filtered.length === 0) {
